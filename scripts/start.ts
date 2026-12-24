@@ -309,6 +309,17 @@ const main = async () => {
     } else {
       component.components.push(carousel)
     }
+    // 本地只读版不保留广告、捐赠或外部推广组件；HTML 组件只保留纯文本。
+    component.components = component.components
+      .filter((item) => ![-6, -9, -4].includes(item.id))
+      .map((item) =>
+        item.id === 2
+          ? {
+              ...item,
+              html: '<div class="p-2 text-gray-800">本地只读复刻 · 内容来自公开快照</div>',
+            }
+          : item,
+      )
     fs.writeFileSync(PATHS.component, JSON.stringify(component))
   }
 
@@ -484,6 +495,42 @@ const main = async () => {
     settings.pwaEnable ??= false
     settings.pwaName ??= '发现导航'
     settings.pwaIcon ||= ''
+
+    // 本地只读版的清理规则：每次初始化都移除广告、统计、投稿和写回入口。
+    settings.headerContent =
+      '<style>img.logo-img,img.logo{animation: quickRotate 10s linear infinite;}</style>'
+    settings.footerContent =
+      '<div class="bg-white py-6 px-4 mx-auto text-center dark-bg dark-border-color">' +
+      '<div class="dark-white text-sm font-bold">发现导航 · 本地只读复刻</div>' +
+      '<div class="text-gray-600 dark-white-700 text-xs mt-2">' +
+      '共收录 ${total} 个网站 · 基于 ' +
+      '<a href="https://github.com/liuzi6612/nav" target="_blank" rel="noopener noreferrer">Nav</a>' +
+      '（GPL-3.0）</div></div>'
+    settings.lightFooterHTML = ''
+    settings.simFooterHTML = ''
+    settings.sideFooterHTML = ''
+    settings.superFooterHTML = ''
+    settings['baiduStatisticsUrl'] = ''
+    settings['cnzzStatisticsUrl'] = ''
+    settings.actionUrl = ''
+    settings.email = ''
+    settings['allowCollect'] = false
+    settings.createWebKey = ''
+    settings.userActions = []
+    settings.superImages = []
+    settings.lightImages = []
+    settings.sideThemeImages = []
+    settings.simThemeImages = []
+    settings.shortcutThemeImages = []
+    settings.checkUrl = false
+    settings.spiderIcon = 'NO'
+    settings.spiderDescription = 'NO'
+    settings.spiderTitle = 'NO'
+    settings.spiderImg = 'NO'
+    // 新闻组件会向原站 api.nav3.cn 发起 POST 请求，本地版一并停用。
+    settings.components = (settings.components || []).filter(
+      (item) => ![-6, -9, -4, -8].includes(item.id),
+    )
 
     // 替换CDN
     settings.favicon = replaceJsdelivrCDN(settings.favicon, settings)

@@ -28,10 +28,10 @@ hashMode: true
 address: ''
 
 # 自有部署后台登录密码
-password: admin
+password: ''
 
 # 自有部署启动端口
-port: 7777
+port: 7002
 
 # 收录通知邮箱
 email: ''

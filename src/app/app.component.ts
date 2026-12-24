@@ -10,31 +10,17 @@ import {
   NavigationEnd,
   RouterOutlet,
 } from '@angular/router'
-import { queryString, setLocation, isMobile, getDefaultTheme } from '../utils'
+import { queryString, setLocation, isMobile } from '../utils'
 import { en_US, NzI18nService, zh_CN } from 'ng-zorro-antd/i18n'
 import { getLocale } from 'src/locale'
 import { settings } from 'src/store'
-import {
-  verifyToken,
-  authorName,
-  getContentes,
-  getUserCollectCount,
-} from 'src/api'
-import { getToken, userLogout, isLogin, getPermissions } from 'src/utils/user'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { NzNotificationService } from 'ng-zorro-antd/notification'
 import { NzSpinModule } from 'ng-zorro-antd/spin'
-import { NzModalService } from 'ng-zorro-antd/modal'
+import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
 import { getNavs } from 'src/utils/web'
-import { isSelfDevelop } from 'src/utils/utils'
-import { routes } from './app.routes'
-import { MoveWebComponent } from 'src/components/move-web/index.component'
-import { CreateWebComponent } from 'src/components/create-web/index.component'
 import { IconGitComponent } from 'src/components/icon-git/icon-git.component'
-import { EditClassComponent } from 'src/components/edit-class/index.component'
 import { $t } from 'src/locale'
-import { getAuthCode } from 'src/utils/user'
-import { DeleteModalComponent } from 'src/components/delete-modal/index.component'
 import event from 'src/utils/mitt'
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker'
 import { filter } from 'rxjs/operators'
@@ -42,21 +28,17 @@ import { filter } from 'rxjs/operators'
 @Component({
   standalone: true,
   imports: [
-    EditClassComponent,
     NzSpinModule,
     IconGitComponent,
     RouterOutlet,
     CommonModule,
-    MoveWebComponent,
-    CreateWebComponent,
-    DeleteModalComponent,
+    NzModalModule,
   ],
   selector: 'app-xiejiahe',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  readonly isLogin: boolean = isLogin
   fetchIng = true
 
   constructor(
@@ -69,7 +51,6 @@ export class AppComponent {
     private swUpdate: SwUpdate,
   ) {
     this.registerEvents()
-    this.registerKeyboard()
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.updateDocumentTitle()
@@ -137,45 +118,14 @@ export class AppComponent {
     this.goRoute()
     this.activatedRoute.queryParams.subscribe(setLocation)
     this.setLocale()
-    this.verifyToken()
-    this.getNavs()
-    this.getCollectCount()
+    this.loadNavs()
   }
 
-  private getNavs() {
-    const { href } = location
-    if (isSelfDevelop) {
-      getContentes().then(() => {
-        setTimeout(() => {
-          const currentRoutes = this.router.config
-          const defaultTheme = getDefaultTheme().toLowerCase()
-          const hasDefault = routes.find(
-            (item: any) => item.path === defaultTheme,
-          )
-          const isHome = this.router.url.split('?')[0] === '/'
-          if (hasDefault) {
-            this.router.resetConfig([
-              ...currentRoutes,
-              {
-                ...hasDefault,
-                path: '**',
-              },
-            ])
-          }
-          if (isHome && !href.includes('/system')) {
-            this.router.navigate([defaultTheme])
-          }
-          this.updateDocumentTitle()
-          this.fetchIng = false
-          event.emit('WEB_FINISH')
-          window.__FINISHED__ = true
-        }, 100)
-      })
-    } else {
-      getNavs().finally(() => {
-        this.fetchIng = false
-      })
-    }
+  private loadNavs() {
+    // 本地只读版本只加载静态快照，不请求或写回任何远端仓库。
+    getNavs().finally(() => {
+      this.fetchIng = false
+    })
   }
 
   private setLocale() {
@@ -186,63 +136,10 @@ export class AppComponent {
     }
   }
 
-  private verifyToken() {
-    const token = getToken()
-    if (token) {
-      verifyToken(token)
-        .then((res) => {
-          const data = res.data || {}
-          if (!isSelfDevelop) {
-            if ((data.login || data.username) !== authorName) {
-              throw new Error('Bad credentials')
-            }
-            if (!settings().email && data.email) {
-              settings.update((prev) => {
-                return {
-                  ...prev,
-                  email: data.email,
-                }
-              })
-              event.emit('GITHUB_USER_INFO', data)
-            }
-          }
-        })
-        .catch((e: any) => {
-          if (e.code !== 'ERR_NETWORK') {
-            userLogout()
-            setTimeout(() => {
-              location.reload()
-            }, 1000)
-          }
-        })
-    }
-  }
-
-  private getCollectCount() {
-    if (isLogin && getAuthCode() && getPermissions(settings()).ok) {
-      getUserCollectCount().then((res) => {
-        const count = res.data.count
-        if (count > 0) {
-          this.notification.info(
-            $t('_colTitle', { count }),
-            $t('_collectTip'),
-            {
-              nzDuration: 0,
-            },
-          )
-        }
-      })
-    }
-  }
-
   private goRoute() {
     // is App
     const { appTheme } = settings()
     if (appTheme !== 'Current' && isMobile()) {
-      if (location.href.includes('system')) {
-        return
-      }
-
       const url = (this.router.url.split('?')[0] || '').toLowerCase()
       const { id, q } = queryString()
       const queryParams = { id, q }
@@ -252,30 +149,5 @@ export class AppComponent {
         this.router.navigate([path], { queryParams })
       }
     }
-  }
-
-  private registerKeyboard() {
-    document.addEventListener('keyup', (e) => {
-      const createWebKey = settings().createWebKey.toLowerCase()
-      if (!createWebKey) {
-        return
-      }
-      const activeElement = document.activeElement
-      if (activeElement) {
-        if (
-          activeElement.nodeName === 'INPUT' ||
-          activeElement.nodeName === 'TEXTAREA'
-        ) {
-          return
-        }
-      }
-
-      const key = e.key.toLowerCase()
-      if (key === createWebKey) {
-        event.emit('CREATE_WEB', {
-          isKeyboard: true,
-        })
-      }
-    })
   }
 }

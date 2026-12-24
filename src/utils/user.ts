@@ -7,7 +7,8 @@ import { ActionType } from 'src/types'
 import type { ISettings } from 'src/types'
 
 export function getToken() {
-  return globalThis.localStorage?.getItem(STORAGE_KEY_MAP.TOKEN) || ''
+  // 只读复刻版不读取历史登录令牌，避免触发远端身份验证或写回流程。
+  return ''
 }
 
 export function getAuthCode() {
@@ -65,7 +66,7 @@ export function userLogout() {
   })
 }
 
-export const isLogin: boolean = !!getToken()
+export const isLogin = false
 
 let create: null | boolean = null
 let edit: null | boolean = null

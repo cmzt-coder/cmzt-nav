@@ -29,7 +29,7 @@
 本机已安装 Node.js `24.24.0`，依赖也已安装。重新打开终端后执行：
 
 ```bash
-cd /Users/luzhentian/lzt/codex/luzhentian/nav3-local
+cd /Users/luzhentian/lzt/codex/lzt-nav/nav3-local
 nvm use 24
 pnpm local
 ```

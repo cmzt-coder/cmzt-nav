@@ -36,6 +36,33 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.tz.setDefault('Asia/Shanghai')
 
+const CMZT_BRAND = {
+  favicon: '/brand/cmzt-mark.svg',
+  logo: '/brand/cmzt-logo-on-light.svg',
+  darkLogo: '/brand/cmzt-logo-on-dark.svg',
+  pwaIcon: '/icons/icon-512x512.png',
+  homeUrl: 'http://127.0.0.1:7003/',
+  title: 'CMZT - 精选实用导航网站',
+  description: 'CMZT 是一个轻量级免费且强大的导航网站',
+  sideTitle: 'CMZT',
+  pwaName: 'CMZT',
+} as const
+
+const CMZT_FOOTER_CONTENT =
+  '<div class="bg-white py-6 px-4 mx-auto text-center dark-bg dark-border-color">' +
+  '<div class="dark-white text-sm font-bold">CMZT · 本地导航</div>' +
+  '<div class="text-gray-600 dark-white-700 text-xs mt-2">' +
+  '共收录 ${total} 个网站 · 基于 ' +
+  '<a href="https://github.com/liuzi6612/nav" target="_blank" rel="noopener noreferrer">Nav</a>' +
+  '（GPL-3.0）</div></div>'
+
+const CMZT_LOADING_CODE =
+  '<style>.cmzt-loader{z-index:9999;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;background:#F4F8FF}' +
+  '.cmzt-loader img{width:64px;height:64px;animation:cmzt-breathe 1.4s ease-in-out infinite}' +
+  '.cmzt-loader strong{font:800 28px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.16em;color:#0B1B33}' +
+  '@keyframes cmzt-breathe{0%,100%{transform:scale(.94);opacity:.78}50%{transform:scale(1);opacity:1}}</style>' +
+  '<div class="cmzt-loader"><img src="/brand/cmzt-mark.svg" alt="CMZT"><strong>CMZT</strong></div>'
+
 const getNavs = (): INavProps[] => {
   try {
     const strings = fs.readFileSync(PATHS.db).toString().trim()
@@ -90,9 +117,7 @@ const main = async () => {
       search.list = [
         {
           name: '站内',
-          icon:
-            settings.favicon ||
-            'https://gcore.jsdelivr.net/gh/liuzi6612/public@gh-pages/nav/logo.svg',
+          icon: settings.favicon || CMZT_BRAND.favicon,
           placeholder: '站内搜索',
           blocked: false,
           isInner: true,
@@ -242,7 +267,7 @@ const main = async () => {
     const html = {
       type: ComponentType.HTML,
       id: -ComponentType.HTML,
-      html: '你好，发现导航',
+      html: '你好，CMZT',
       width: 160,
       bgColor: '#fff',
     }
@@ -316,7 +341,7 @@ const main = async () => {
         item.id === 2
           ? {
               ...item,
-              html: '<div class="p-2 text-gray-800">本地只读复刻 · 内容来自公开快照</div>',
+              html: '<div class="p-2 text-gray-800">CMZT 本地导航 · 内容来自公开快照</div>',
             }
           : item,
       )
@@ -373,8 +398,7 @@ const main = async () => {
     const backgroundImg =
       'https://gcore.jsdelivr.net/gh/liuzi6612/public@gh-pages/nav/background.jpg'
 
-    settings.favicon ??=
-      'https://gcore.jsdelivr.net/gh/liuzi6612/public@gh-pages/nav/logo.svg'
+    settings.favicon ??= CMZT_BRAND.favicon
     settings.language ||= 'zh-CN'
     settings.loading ??= 'random'
     settings.runtime ??= dayjs.tz().valueOf()
@@ -384,8 +408,8 @@ const main = async () => {
     settings.showLanguage ??= true
     settings.showRate ??= true
     settings.openSearch ??= true
-    settings.title ??= '发现导航 - 精选实用导航网站'
-    settings.description ??= '发现导航是一个轻量级免费且强大的导航网站'
+    settings.title ??= CMZT_BRAND.title
+    settings.description ??= CMZT_BRAND.description
     settings.keywords ??= '免费导航,开源导航'
     settings.theme ??= 'Light'
     settings.actionUrl ??= ''
@@ -493,19 +517,22 @@ const main = async () => {
     settings.components ||= []
 
     settings.pwaEnable ??= false
-    settings.pwaName ??= '发现导航'
+    settings.pwaName ??= CMZT_BRAND.pwaName
     settings.pwaIcon ||= ''
 
     // 本地只读版的清理规则：每次初始化都移除广告、统计、投稿和写回入口。
-    settings.headerContent =
-      '<style>img.logo-img,img.logo{animation: quickRotate 10s linear infinite;}</style>'
-    settings.footerContent =
-      '<div class="bg-white py-6 px-4 mx-auto text-center dark-bg dark-border-color">' +
-      '<div class="dark-white text-sm font-bold">发现导航 · 本地只读复刻</div>' +
-      '<div class="text-gray-600 dark-white-700 text-xs mt-2">' +
-      '共收录 ${total} 个网站 · 基于 ' +
-      '<a href="https://github.com/liuzi6612/nav" target="_blank" rel="noopener noreferrer">Nav</a>' +
-      '（GPL-3.0）</div></div>'
+    settings.favicon = CMZT_BRAND.favicon
+    settings.homeUrl = CMZT_BRAND.homeUrl
+    settings.logo = CMZT_BRAND.logo
+    settings.darkLogo = CMZT_BRAND.darkLogo
+    settings.pwaIcon = CMZT_BRAND.pwaIcon
+    settings.pwaName = CMZT_BRAND.pwaName
+    settings.title = CMZT_BRAND.title
+    settings.description = CMZT_BRAND.description
+    settings.sideTitle = CMZT_BRAND.sideTitle
+    settings.headerContent = ''
+    settings.footerContent = CMZT_FOOTER_CONTENT
+    settings.loadingCode = CMZT_LOADING_CODE
     settings.lightFooterHTML = ''
     settings.simFooterHTML = ''
     settings.sideFooterHTML = ''

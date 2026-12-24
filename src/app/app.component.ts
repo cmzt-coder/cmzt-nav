@@ -19,7 +19,6 @@ import { NzNotificationService } from 'ng-zorro-antd/notification'
 import { NzSpinModule } from 'ng-zorro-antd/spin'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
 import { getNavs } from 'src/utils/web'
-import { IconGitComponent } from 'src/components/icon-git/icon-git.component'
 import { $t } from 'src/locale'
 import event from 'src/utils/mitt'
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker'
@@ -29,7 +28,6 @@ import { filter } from 'rxjs/operators'
   standalone: true,
   imports: [
     NzSpinModule,
-    IconGitComponent,
     RouterOutlet,
     CommonModule,
     NzModalModule,

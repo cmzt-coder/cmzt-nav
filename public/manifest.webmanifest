@@ -1,8 +1,8 @@
 {
-  "name": "发现导航",
-  "short_name": "发现导航",
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "name": "CMZT",
+  "short_name": "CMZT",
+  "theme_color": "#1769E8",
+  "background_color": "#F4F8FF",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

@@ -388,9 +388,9 @@ export function writeTemplate({
   <meta property="og:type" content="website" />
   <meta name="description" content="${settings.description}" />
   <meta name="keywords" content="${settings.keywords}" id="xjh_2" />
-  <meta property="og:image" content="${settings.favicon}">
+  <meta property="og:image" content="${settings.pwaIcon || settings.favicon}">
   <link rel="icon" href="${settings.favicon}" />
-  <link rel ="apple-touch-icon" href="${settings.favicon}" />
+  <link rel ="apple-touch-icon" href="${settings.pwaIcon || settings.favicon}" />
   ${prefetchLinks}
 `.trim()
 

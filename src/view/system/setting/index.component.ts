@@ -99,17 +99,11 @@ export default class SystemSettingComponent {
   ]
   webDemoData: IWebProps = {
     id: -1,
-    name: '发现导航',
-    desc: '发现导航是一个轻量级免费且强大的导航网站',
-    url: 'https://nav3.cn',
-    icon: replaceJsdelivrCDN(
-      'https://gcore.jsdelivr.net/gh/liuzi6612/nav-image@image/logo.svg',
-      settings(),
-    ),
-    img: replaceJsdelivrCDN(
-      'https://gcore.jsdelivr.net/gh/liuzi6612/public@gh-pages/nav/4.png',
-      settings(),
-    ),
+    name: 'CMZT',
+    desc: 'CMZT 是一个轻量级免费且强大的导航网站',
+    url: 'http://127.0.0.1:7003/',
+    icon: '/brand/cmzt-mark.svg',
+    img: '/brand/cmzt-logo-on-light.svg',
     tags: [],
     breadcrumb: [],
     rate: 5,

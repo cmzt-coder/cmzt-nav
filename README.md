@@ -1,3 +1,5 @@
+> 修改声明：本项目基于 [liuzi6612/nav](https://github.com/liuzi6612/nav) 修改，修改日期为 2026-12-24，整体仍以 GPL-3.0 许可证发布。
+
 <p align="center">
   <a href="https://nav3.cn/?g">
     <img src="https://gcore.jsdelivr.net/gh/liuzi6612/public@gh-pages/nav/logo.svg" width="130" />

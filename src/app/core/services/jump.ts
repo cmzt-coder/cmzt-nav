@@ -4,15 +4,23 @@
 
 import { Injectable } from '@angular/core'
 import { Router } from '@angular/router'
-import { CODE_SYMBOL, SELF_SYMBOL, ROUTER_SYMBOL } from '@/core/constants/symbol'
+import { SiteVisitsService } from './site-visits'
+import {
+  CODE_SYMBOL,
+  SELF_SYMBOL,
+  ROUTER_SYMBOL,
+} from '@/core/constants/symbol'
 
 @Injectable({
   providedIn: 'root',
 })
 export class JumpService {
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private siteVisits: SiteVisitsService,
+  ) {}
 
-  goUrl(e: any, url: string | null | undefined) {
+  goUrl(e: any, url: string | null | undefined, trackSite = false) {
     e?.stopPropagation?.()
     e?.preventDefault?.()
 
@@ -30,6 +38,8 @@ export class JumpService {
       this.router.navigate([url.slice(1)])
       return
     }
+
+    if (trackSite) this.siteVisits.record(url)
 
     const self = firstSymbol === SELF_SYMBOL
     if (self) {

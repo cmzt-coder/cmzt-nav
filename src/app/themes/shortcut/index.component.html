@@ -47,7 +47,7 @@
           [nzTooltipTitle]="item['__name__'] || item['name']"
           class="dock-item"
           [attr.data-index]="idx"
-          (click)="jumpService.goUrl($event, item['url'])"
+          (click)="jumpService.goUrl($event, item['url'], true)"
         >
           <app-logo
             style="display: block"

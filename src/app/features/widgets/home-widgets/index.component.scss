@@ -1,0 +1,457 @@
+:host {
+  --paper: #fff;
+  --ink: #262a35;
+  --muted: #626979;
+  --line: #e3e6ed;
+  --accent: #3349be;
+  --soft: #edf0ff;
+  --track: #eef0f5;
+  container-type: inline-size;
+  display: block;
+  margin: 0 70px 16px 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+:host-context(.dark-container) {
+  --paper: #1d222c;
+  --ink: #e5e8f0;
+  --muted: #a0a8b9;
+  --line: #303745;
+  --accent: #aebbff;
+  --soft: #2b3452;
+  --track: #313746;
+  color-scheme: dark;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 402px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #18244306;
+}
+
+.top,
+.controls,
+.switch {
+  display: flex;
+  align-items: center;
+}
+
+.top {
+  flex: none;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+h2,
+#calendar-title {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  margin: 0;
+}
+
+button {
+  min-width: 36px;
+  min-height: 36px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--soft);
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.viewport:focus-visible,
+.birthday-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#calendar-title {
+  padding-inline: 0;
+
+  small {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+  }
+}
+
+.viewport {
+  touch-action: pan-y;
+  overflow: hidden;
+  padding: 3px;
+}
+
+.sheet {
+  padding-top: 12px;
+}
+.calendar h3 {
+  font-size: 19px;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.calendar p {
+  margin: 8px 0;
+}
+
+.almanac {
+  padding: 16px 20px;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--accent);
+
+  b {
+    display: block;
+    font-size: 60px;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    font-weight: 650;
+  }
+}
+
+.term {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px 0;
+  text-align: center;
+
+  button {
+    min-width: 0;
+    min-height: 32px;
+    padding: 0;
+  }
+  .today {
+    background: var(--accent);
+    color: var(--paper);
+    font-weight: 700;
+  }
+  .other {
+    opacity: 0.55;
+  }
+}
+
+.week span {
+  line-height: 29px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.months button,
+.switch {
+  background: var(--track);
+}
+.switch {
+  padding: 3px;
+  border-radius: 9px;
+}
+.switch button {
+  font-size: 13px;
+  min-height: 30px;
+}
+.switch [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--paper);
+  font-weight: 650;
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ranking li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  border-bottom: 1px solid var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+  &.empty {
+    display: block;
+    min-height: 0;
+  }
+}
+
+.rank {
+  font: 13px monospace;
+  color: var(--muted);
+}
+.site-link {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 6px;
+  color: inherit;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 700;
+
+  &:has(img) {
+    background: white;
+  }
+  img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+}
+
+.site {
+  display: grid;
+  gap: 4px;
+}
+.site-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.track {
+  height: 3px;
+  max-width: 180px;
+  background: var(--track);
+  border-radius: 3px;
+}
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.count {
+  font-weight: 600;
+}
+.empty {
+  padding-block: 16px;
+  color: var(--muted);
+}
+
+.manage,
+.birthday-save {
+  padding-inline: 12px;
+  color: var(--accent);
+  background: var(--soft);
+}
+.birthday-content {
+  min-height: 0;
+  margin-top: 10px;
+}
+.birthday-content small {
+  color: var(--muted);
+}
+.birthday-list {
+  max-height: 300px;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+  padding-inline-end: 4px;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.birthday-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 60px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+  scroll-snap-align: start;
+
+  & > div:first-child {
+    min-width: 0;
+  }
+  strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    display: block;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  b {
+    white-space: nowrap;
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+.birthday-content.managing {
+  flex: 1;
+  overflow-y: auto;
+
+  .birthday-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .birthday-row {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+  }
+}
+
+.birthday-panel {
+  margin-block: 12px;
+  padding: 16px;
+  background: var(--track);
+  border-radius: 12px;
+
+  &[hidden] {
+    display: none;
+  }
+  p {
+    margin: 0 0 12px;
+    color: var(--muted);
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  label:first-child {
+    flex-basis: 100%;
+  }
+  input,
+  select {
+    width: 100%;
+    color: var(--ink);
+    background: var(--paper);
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px;
+  }
+}
+
+.birthday-actions {
+  display: flex;
+}
+
+@container (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 640px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    margin-inline: 10px 12px;
+  }
+  .cards {
+    gap: 14px;
+  }
+  section {
+    height: 438px;
+  }
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .switch button {
+    min-height: 44px;
+  }
+  .calendar-grid button {
+    min-height: 40px;
+  }
+  .ranking li {
+    min-height: 60px;
+  }
+}
+
+@media (max-width: 370px) {
+  section {
+    padding: 12px;
+  }
+  .birthday-row {
+    gap: 6px;
+  }
+  .birthday-row b {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,283 @@
+<div class="cards">
+  <section class="calendar" aria-labelledby="calendar-title">
+    <div class="top">
+      <h2>
+        <button
+          id="calendar-title"
+          type="button"
+          (click)="changeMode()"
+          [attr.aria-label]="
+            '日历，' +
+            modes[mode()] +
+            '视图，切换至' +
+            modes[(mode() + 1) % 3] +
+            '视图'
+          "
+        >
+          日历 <small>{{ modes[mode()] }}视图</small> ⌄
+        </button>
+      </h2>
+      <div class="controls">
+        <button
+          type="button"
+          (click)="move(-1)"
+          [attr.aria-label]="'上一' + modes[mode()]"
+        >
+          ‹
+        </button>
+        <button type="button" (click)="resetDate()">今天</button>
+        <button
+          type="button"
+          (click)="move(1)"
+          [attr.aria-label]="'下一' + modes[mode()]"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+    <div
+      class="viewport"
+      #viewport
+      tabindex="0"
+      aria-label="日历内容，可用左右方向键翻页"
+      (keydown)="pageKey($event, viewport)"
+      (pointerdown)="startSwipe($event)"
+      (pointerup)="endSwipe($event)"
+      (pointercancel)="cancelSwipe()"
+    >
+      <div class="sheet" #sheet aria-live="polite">
+        @switch (mode()) {
+          @case (0) {
+            <h3>
+              {{ date().getFullYear() }} 年 {{ date().getMonth() + 1 }} 月
+            </h3>
+            <div class="almanac">
+              <b>{{ date().getDate() }}</b
+              >{{ date().toLocaleDateString('zh-CN', { weekday: 'long' }) }}
+            </div>
+            <p>
+              农历{{ almanac().date }} · {{ almanac().year
+              }}{{ almanac().animal }}年
+            </p>
+            <p class="term">{{ term() }}</p>
+          }
+          @case (1) {
+            <h3>
+              {{ date().getFullYear() }} 年 {{ date().getMonth() + 1 }} 月
+            </h3>
+            <div class="calendar-grid week">
+              @for (weekday of weekdays; track weekday) {
+                <span>{{ weekday }}</span>
+              }
+            </div>
+            <div class="calendar-grid">
+              @for (cell of monthCells(); track cell.date.getTime()) {
+                <button
+                  type="button"
+                  [class.today]="cell.today"
+                  [class.other]="cell.other"
+                  [attr.aria-current]="cell.today ? 'date' : null"
+                  [attr.aria-label]="cell.date.toLocaleDateString('zh-CN')"
+                  (click)="pick(cell.date, 0, viewport)"
+                >
+                  {{ cell.date.getDate() }}
+                </button>
+              }
+            </div>
+          }
+          @case (2) {
+            <h3>{{ date().getFullYear() }} 年</h3>
+            <div class="almanac">
+              春节起 · {{ lunarYear().year }}年　生肖{{ lunarYear().animal }}
+            </div>
+            <div class="months">
+              @for (month of lunarMonths; track month; let i = $index) {
+                <button type="button" (click)="pickMonth(i, viewport)">
+                  {{ i + 1 }} 月
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rank-title">
+    <div class="top">
+      <h2 id="rank-title">热门站点</h2>
+      <div class="switch" aria-label="统计周期" role="group">
+        <button
+          type="button"
+          [attr.aria-pressed]="!cumulative()"
+          (click)="cumulative.set(false)"
+        >
+          近 7 天
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="cumulative()"
+          (click)="cumulative.set(true)"
+        >
+          累计
+        </button>
+      </div>
+    </div>
+    <div class="legend">
+      <span>本站排名 · 当前浏览器</span><span>打开次数</span>
+    </div>
+    @if (ranking(); as rows) {
+      <ol class="ranking" aria-live="polite">
+        @for (site of rows; track site.url; let i = $index) {
+          <li>
+            <span class="rank" aria-hidden="true"
+              >{{ i < 9 ? '0' : '' }}{{ i + 1 }}</span
+            >
+            <a
+              class="site-link"
+              [href]="site.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="site.name + '（在新标签页打开）'"
+              (click)="recordVisit(site.url)"
+              (auxclick)="recordVisit(site.url, $event)"
+            >
+              <span class="mark" aria-hidden="true">
+                @if (site.icon && !failedIcons().has(site.url)) {
+                  <img
+                    [src]="site.icon"
+                    alt=""
+                    (error)="iconFailed(site.url)"
+                  />
+                } @else {
+                  {{ site.name.trim().slice(0, 1) }}
+                }
+              </span>
+              <span class="site"
+                ><span class="site-name" [title]="site.name">{{
+                  site.name
+                }}</span
+                ><span class="track"
+                  ><span
+                    class="bar"
+                    [style.width.%]="(100 * site.count) / rows[0].count"
+                  ></span></span
+              ></span>
+            </a>
+            <span class="count">{{ site.count }}</span>
+          </li>
+        } @empty {
+          <li class="empty">暂无打开记录，打开站点后即可查看排行。</li>
+        }
+      </ol>
+    }
+  </section>
+
+  <section class="anniversaries" aria-labelledby="birthday-title">
+    <div class="top">
+      <h2 id="birthday-title">纪念日</h2>
+      <button
+        class="manage"
+        type="button"
+        [attr.aria-expanded]="managing()"
+        aria-controls="birthday-panel"
+        (click)="toggleManagement(birthdayContent)"
+      >
+        {{ managing() ? '完成管理' : '管理纪念日' }}
+      </button>
+    </div>
+    <div
+      class="birthday-content"
+      #birthdayContent
+      [class.managing]="managing()"
+    >
+      <div class="birthday-panel" id="birthday-panel" [hidden]="!managing()">
+        <p>每年按农历普通月过一次。三十遇小月按二十九过。</p>
+        <form (submit)="save($event)">
+          <label
+            >纪念日名称<input
+              #birthdayName
+              required
+              maxlength="48"
+              placeholder="例如：张三生日"
+              [value]="name"
+              (input)="name = birthdayName.value"
+          /></label>
+          <label
+            >农历月份<select #monthInput (change)="month = +monthInput.value">
+              @for (label of lunarMonths; track label; let i = $index) {
+                <option [value]="i + 1" [selected]="i + 1 === month">
+                  {{ label }}
+                </option>
+              }
+            </select></label
+          >
+          <label
+            >日期<select #dayInput (change)="day = +dayInput.value">
+              @for (label of lunarDays; track label; let i = $index) {
+                <option [value]="i + 1" [selected]="i + 1 === day">
+                  {{ label }}
+                </option>
+              }
+            </select></label
+          >
+          <button type="submit" class="birthday-save">
+            {{ editing === null ? '添加' : '保存' }}
+          </button>
+          @if (editing !== null) {
+            <button type="button" (click)="resetEditor()">取消编辑</button>
+          }
+        </form>
+      </div>
+      <small class="sr-only" role="status">{{ status() }}</small>
+      @if (status() && managing()) {
+        <small>{{ status() }}</small>
+      }
+      <div
+        class="birthday-list"
+        #birthdayList
+        role="region"
+        aria-label="纪念日列表"
+        tabindex="0"
+      >
+        @for (item of anniversaries(); track item.entry.id) {
+          <div class="birthday-row">
+            <div>
+              <strong [title]="item.entry.name">{{ item.entry.name }}</strong
+              ><small
+                >农历{{ lunarMonths[item.entry.month - 1]
+                }}{{ lunarDays[item.entry.day - 1] }} · {{ item.gregorian
+                }}{{ item.entry.sample ? ' · 示例' : '' }}</small
+              >
+            </div>
+            @if (item.remaining !== null) {
+              <b>{{
+                item.remaining === 0 ? '今天' : item.remaining + ' 天后'
+              }}</b>
+            }
+            @if (managing()) {
+              <div class="birthday-actions">
+                <button
+                  type="button"
+                  [attr.aria-label]="'编辑' + item.entry.name"
+                  (click)="edit(item.entry)"
+                >
+                  编辑
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-label]="'删除' + item.entry.name"
+                  (click)="remove(item.entry)"
+                >
+                  删除
+                </button>
+              </div>
+            }
+          </div>
+        } @empty {
+          <p class="empty">暂无纪念日，可在「管理纪念日」中添加。</p>
+        }
+      </div>
+    </div>
+  </section>
+</div>

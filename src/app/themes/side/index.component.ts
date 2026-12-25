@@ -6,7 +6,7 @@ import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { $t } from '@/core/locale'
 import { CommonService } from '@/core/services/common'
-import { ComponentGroupComponent } from '@/features/widgets/component-group/index.component'
+import { HomeWidgetsComponent } from '@/features/widgets/home-widgets/index.component'
 import { SearchComponent } from '@/features/search/search/index.component'
 import { NzSpinModule } from 'ng-zorro-antd/spin'
 import { CardComponent } from '@/features/navigation/card/index.component'
@@ -25,7 +25,7 @@ import { SidebarComponent } from '@/features/directory/sidebar/index.component'
     CommonModule,
     WebListComponent,
     ToolbarTitleWebComponent,
-    ComponentGroupComponent,
+    HomeWidgetsComponent,
     SearchComponent,
     NzSpinModule,
     CardComponent,

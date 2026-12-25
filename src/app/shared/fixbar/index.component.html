@@ -1,27 +1,15 @@
 <div class="fixbar" [class.openFixbar]="open">
   <button
     type="button"
-    aria-label="切换主题"
+    [attr.aria-label]="themeLabel"
     class="common-show wrapper dark-bg dark-border-color dark-action-hover"
-    nz-dropdown
-    [nzDropdownMenu]="menu"
-    nzPlacement="topLeft"
-    *ngIf="settings.showThemeToggle"
+    nz-tooltip
+    [nzTooltipTitle]="themeLabel"
+    (click)="toggleTheme()"
+    *ngIf="settings().showThemeToggle"
   >
     <cmzt-icon name="theme" />
   </button>
-  <nz-dropdown-menu #menu="nzDropdownMenu">
-    <ul nz-menu nzSelectable>
-      <li
-        nz-menu-item
-        *ngFor="let themeItem of themeList"
-        (click)="toggleTheme(themeItem)"
-      >
-        {{ themeItem.name }}
-      </li>
-    </ul>
-  </nz-dropdown-menu>
-
 
   <button
     type="button"
@@ -34,19 +22,6 @@
     <cmzt-icon name="sync" />
   </button>
 
-
-  <button
-    type="button"
-    aria-label="折叠或展开分类"
-    class="common-show wrapper dark-bg dark-border-color dark-action-hover"
-    (click)="collapse()"
-    *ngIf="showCollapse"
-    nz-tooltip
-    [nzTooltipTitle]="collapsed ? $t('_collapse') : $t('_put')"
-  >
-    <cmzt-icon [name]="collapsed ? 'expand' : 'collapse'" />
-  </button>
-
   <button
     type="button"
     aria-label="切换明暗模式"
@@ -56,16 +31,6 @@
     (click)="toggleMode()"
   >
     <cmzt-icon [name]="isDark ? 'sun' : 'moon'" />
-  </button>
-
-  <button
-    type="button"
-    aria-label="切换语言"
-    *ngIf="settings.showLanguage"
-    class="common-show wrapper dark-bg dark-border-color dark-action-hover"
-    (click)="toggleLocale()"
-  >
-    <cmzt-icon name="language" />
   </button>
 
   <button
@@ -85,7 +50,6 @@
     [attr.aria-expanded]="open"
     class="wrapper dark-bg dark-border-color dark-action-hover"
     (click)="handleOpen()"
-    *ngIf="isShowFace"
   >
     <cmzt-icon [name]="open ? 'close' : 'more'" />
   </button>

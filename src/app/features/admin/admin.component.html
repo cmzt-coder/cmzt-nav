@@ -1,0 +1,834 @@
+@if (page === 'login' || !state()) {
+  <main class="auth-page">
+    <section class="auth-card">
+      <a href="/#/" aria-label="返回 CMZT 导航"
+        ><img src="/brand/index/horizontal-light.svg" alt="CMZT" height="28"
+      /></a>
+      <h1>管理后台</h1>
+      @if (loading) {
+        <p role="status">正在连接本地服务…</p>
+      } @else if (page === 'login') {
+        <form nz-form nzLayout="vertical" (ngSubmit)="login()">
+          <label for="admin-password">管理员密码</label>
+          <input
+            nz-input
+            id="admin-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+            required
+          />
+          @if (error) {
+            <p class="error" role="alert">{{ error }}</p>
+          }
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            [nzLoading]="pending"
+            [disabled]="!password"
+          >
+            登录
+          </button>
+        </form>
+      } @else {
+        <p class="error" role="alert">{{ error }}</p>
+        <button nz-button type="button" (click)="reload()">重试</button>
+      }
+      <a class="back-link" href="/#/">返回导航站</a>
+    </section>
+  </main>
+} @else {
+  <div class="admin-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img
+          src="/brand/index/horizontal-light.svg"
+          alt="CMZT"
+          height="28"
+        /><span>管理后台</span>
+      </div>
+      <nav aria-label="后台导航">
+        <a
+          routerLink="/admin/directory"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >目录管理</a
+        >
+        <a
+          routerLink="/admin/pins"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >首页置顶</a
+        >
+        <a
+          routerLink="/admin/settings"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >站点设置</a
+        >
+      </nav>
+      <div class="account">
+        <a href="/#/">查看站点</a
+        ><button
+          nz-button
+          type="button"
+          (click)="logout()"
+          [disabled]="pending"
+        >
+          退出
+        </button>
+      </div>
+    </header>
+    <main class="workspace">
+      <div class="page-heading">
+        <h1>
+          {{
+            page === 'pins'
+              ? '首页置顶'
+              : page === 'settings'
+                ? '站点设置'
+                : '目录管理'
+          }}
+        </h1>
+        <button
+          nz-button
+          type="button"
+          (click)="reload()"
+          [disabled]="loading || pending"
+        >
+          重新加载
+        </button>
+      </div>
+      @if (error && !editor && !pinDraft) {
+        <p class="error banner" role="alert">{{ error }}</p>
+      }
+      @if (notice) {
+        <p class="notice banner" role="status">{{ notice }}</p>
+      }
+      @if (page === 'directory') {
+        <div class="directory-grid">
+          <aside class="panel category-panel" aria-label="分类树">
+            <div class="panel-heading">
+              <h2>分类</h2>
+              <button
+                nz-button
+                nzSize="small"
+                type="button"
+                (click)="start('create', 'category', [])"
+                [disabled]="pending || conflict"
+              >
+                新增一级分类
+              </button>
+            </div>
+            @if (tree().length) {
+              <nz-tree
+                [nzData]="tree()"
+                [nzBlockNode]="true"
+                [nzExpandedKeys]="expanded"
+                (nzExpandChange)="expanded = $event.keys ?? []"
+                [nzSelectedKeys]="[key(selection())]"
+                (nzClick)="$event.node && selectKey($event.node.key)"
+              />
+            } @else {
+              <p class="muted">暂无分类</p>
+            }
+          </aside>
+          <section class="panel website-panel" aria-label="网站列表">
+            @if (selected(); as row) {
+              <div class="panel-heading">
+                <h2>{{ row.entry.title }}</h2>
+                @if (row.entry.ownVisible || row.inherited) {
+                  <nz-tag nzColor="orange">{{
+                    row.entry.ownVisible ? '隐藏' : '随上级隐藏'
+                  }}</nz-tag>
+                }
+              </div>
+              <p class="breadcrumb">{{ row.label }}</p>
+              <div class="actions category-actions">
+                @if (row.path.length < 3) {
+                  <button
+                    nz-button
+                    nzType="primary"
+                    type="button"
+                    (click)="start('create', 'category', row.path)"
+                    [disabled]="pending || conflict"
+                  >
+                    新增子分类
+                  </button>
+                } @else {
+                  <button
+                    nz-button
+                    nzType="primary"
+                    type="button"
+                    (click)="start('create', 'website', row.path)"
+                    [disabled]="pending || conflict"
+                  >
+                    新增网站
+                  </button>
+                }
+                <button
+                  nz-button
+                  type="button"
+                  (click)="start('edit', 'category', [], row)"
+                  [disabled]="pending || conflict"
+                >
+                  编辑分类
+                </button>
+                <button
+                  nz-button
+                  type="button"
+                  (click)="
+                    start('move', 'category', row.path.slice(0, -1), row)
+                  "
+                  [disabled]="pending || conflict"
+                >
+                  移动
+                </button>
+                <button
+                  nz-button
+                  type="button"
+                  (click)="reorder(row, -1)"
+                  [disabled]="pending || conflict || row.path.at(-1) === 0"
+                >
+                  上移
+                </button>
+                <button
+                  nz-button
+                  type="button"
+                  (click)="reorder(row, 1)"
+                  [disabled]="
+                    pending || conflict || row.path.at(-1) === row.siblings - 1
+                  "
+                >
+                  下移
+                </button>
+                <button
+                  nz-button
+                  nzDanger
+                  type="button"
+                  (click)="remove(row)"
+                  [disabled]="pending || conflict"
+                >
+                  删除分类
+                </button>
+              </div>
+            }
+            <div class="table-heading">
+              <h2>
+                {{ filter().trim() ? '全站搜索' : '直属网站' }}
+                <span class="count">{{ websites().length }}</span>
+              </h2>
+              <input
+                nz-input
+                type="search"
+                [ngModel]="filter()"
+                (ngModelChange)="setFilter($event)"
+                placeholder="搜索名称、网址或分类"
+                aria-label="搜索所有网站"
+              />
+            </div>
+            <nz-table
+              #table
+              [nzData]="websites()"
+              [nzPageSize]="15"
+              [(nzPageIndex)]="tablePage"
+              [nzHideOnSinglePage]="true"
+              [nzScroll]="{ x: '680px' }"
+              nzSize="small"
+              [nzNoResult]="
+                filter().trim() ? '没有匹配的网站' : '当前分类没有直属网站'
+              "
+            >
+              <thead>
+                <tr>
+                  <th>网站</th>
+                  <th nzWidth="120px">可见状态</th>
+                  <th nzWidth="250px">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of table.data; track key(row.path)) {
+                  <tr>
+                    <td>
+                      <strong>{{ row.entry.name }}</strong
+                      ><span class="site-url">{{ row.entry.url }}</span>
+                      @if (filter().trim()) {
+                        <span class="site-url">{{ row.label }}</span>
+                      }
+                    </td>
+                    <td>
+                      <nz-tag
+                        [nzColor]="
+                          row.entry.ownVisible || row.inherited
+                            ? 'orange'
+                            : 'green'
+                        "
+                        >{{
+                          row.entry.ownVisible
+                            ? '隐藏'
+                            : row.inherited
+                              ? '随上级隐藏'
+                              : '公开'
+                        }}</nz-tag
+                      >
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button
+                          nz-button
+                          nzType="link"
+                          type="button"
+                          (click)="start('edit', 'website', [], row)"
+                          [disabled]="pending || conflict"
+                        >
+                          编辑
+                        </button>
+                        <button
+                          nz-button
+                          nzType="link"
+                          type="button"
+                          (click)="
+                            start('move', 'website', row.path.slice(0, -1), row)
+                          "
+                          [disabled]="pending || conflict"
+                        >
+                          移动
+                        </button>
+                        <button
+                          nz-button
+                          nzType="link"
+                          type="button"
+                          (click)="reorder(row, -1)"
+                          [disabled]="
+                            pending || conflict || row.path.at(-1) === 0
+                          "
+                        >
+                          上移
+                        </button>
+                        <button
+                          nz-button
+                          nzType="link"
+                          type="button"
+                          (click)="reorder(row, 1)"
+                          [disabled]="
+                            pending ||
+                            conflict ||
+                            row.path.at(-1) === row.siblings - 1
+                          "
+                        >
+                          下移
+                        </button>
+                        <button
+                          nz-button
+                          nzType="link"
+                          nzDanger
+                          type="button"
+                          (click)="remove(row)"
+                          [disabled]="pending || conflict"
+                        >
+                          删除
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
+          </section>
+        </div>
+      } @else if (page === 'pins') {
+        @if (state()) {
+          <div class="pin-layout">
+            <section class="panel" aria-labelledby="pin-sites">
+              <div class="panel-heading">
+                <h2 id="pin-sites">
+                  {{ pinFilter().trim() ? '搜索结果' : '已置顶的网站' }}
+                  <span class="count">{{ pinRows().length }}</span>
+                </h2>
+                <input
+                  nz-input
+                  class="pin-search"
+                  type="search"
+                  aria-label="搜索目录网站"
+                  placeholder="搜索名称、分类或网址，添加置顶"
+                  [ngModel]="pinFilter()"
+                  (ngModelChange)="pinFilter.set($event); pinTablePage = 1"
+                />
+              </div>
+              <p class="muted pin-hint">
+                按置顶顺序从小到大排列。同一网站可在两个主题置顶；隐藏的网站不会出现在前台。
+              </p>
+              <nz-table
+                #pinTable
+                [nzData]="pinRows()"
+                [(nzPageIndex)]="pinTablePage"
+                [nzPageSize]="12"
+                nzSize="small"
+                [nzNoResult]="
+                  pinFilter().trim()
+                    ? '没有匹配的网站'
+                    : '暂无置顶网站，搜索目录即可添加'
+                "
+              >
+                <thead>
+                  <tr>
+                    <th>网站</th>
+                    <th>首页位置</th>
+                    <th>顺序</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of pinTable.data; track key(row.path)) {
+                    <tr>
+                      <td class="pin-name">
+                        <strong>{{ row.entry.name }}</strong
+                        ><span class="site-url">{{ row.label }}</span>
+                      </td>
+                      <td>
+                        @let side = pinPositions().side.get(row);
+                        @let shortcut = pinPositions().shortcut.get(row);
+                        @if (side) {
+                          <div>Side · 第 {{ side }} 位</div>
+                        }
+                        @if (shortcut) {
+                          @let desktopCount =
+                            state()?.settings?.shortcutDockCount ?? 0;
+                          <div>
+                            Shortcut ·
+                            {{
+                              shortcut <= desktopCount ? 'Dock' : '大图标'
+                            }}（桌面）
+                          </div>
+                          <span class="site-url"
+                            >手机：{{
+                              shortcut <= mobileDockCount ? 'Dock' : '大图标'
+                            }}</span
+                          >
+                        }
+                        @if (row.inherited || row.entry.ownVisible) {
+                          <span class="muted">已隐藏</span>
+                          @if (pinnedIn(row, pinThemes.Side)) {
+                            <div>Side 已设为置顶</div>
+                          }
+                          @if (pinnedIn(row, pinThemes.Shortcut)) {
+                            <div>Shortcut 已设为置顶</div>
+                          }
+                        } @else if (!side && !shortcut) {
+                          <span class="muted">{{
+                            pinnedIn(row, pinThemes.Side) ||
+                            pinnedIn(row, pinThemes.Shortcut)
+                              ? '超出展示上限'
+                              : '未置顶'
+                          }}</span>
+                        }
+                      </td>
+                      <td>
+                        {{
+                          row.entry.index == null || row.entry.index === ''
+                            ? '默认'
+                            : row.entry.index
+                        }}
+                      </td>
+                      <td>
+                        <button
+                          nz-button
+                          nzType="link"
+                          type="button"
+                          (click)="editPin(row)"
+                          [disabled]="loading || pending || conflict"
+                        >
+                          编辑
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+            </section>
+            <form class="panel dock-settings" (ngSubmit)="saveDockCount()">
+              <h2>Shortcut 底部 Dock</h2>
+              <p class="muted pin-hint">
+                桌面按顺序取前 N 个，其余显示为搜索框下方的大图标。手机固定取前
+                {{ mobileDockCount }} 个。
+              </p>
+              <label for="dock-count">桌面 Dock 数量</label>
+              <input
+                nz-input
+                id="dock-count"
+                name="count"
+                type="number"
+                step="1"
+                min="0"
+                [max]="maxDesktopDockCount"
+                required
+                [(ngModel)]="dockCount"
+              />
+              <p class="site-url">
+                填写 0–{{ maxDesktopDockCount }}，0 表示桌面不显示 Dock。
+              </p>
+              <button
+                nz-button
+                nzType="primary"
+                type="submit"
+                [disabled]="
+                  loading ||
+                  pending ||
+                  conflict ||
+                  !validDockCount() ||
+                  dockCount === state()?.settings?.shortcutDockCount
+                "
+              >
+                保存 Dock 设置
+              </button>
+            </form>
+          </div>
+        }
+      } @else if (settingsForm; as config) {
+        <form
+          nz-form
+          nzLayout="vertical"
+          class="panel settings-panel"
+          (ngSubmit)="saveSettings()"
+        >
+          <h2>站点外观</h2>
+          <label for="site-title">站点名称</label>
+          <input
+            nz-input
+            id="site-title"
+            name="title"
+            [(ngModel)]="config.title"
+            required
+            maxlength="120"
+          />
+          <div class="field-grid">
+            <div>
+              <label for="desktop-theme">桌面默认主题</label>
+              <select
+                id="desktop-theme"
+                name="theme"
+                [(ngModel)]="config.theme"
+              >
+                @for (theme of themes; track theme) {
+                  <option [ngValue]="theme">{{ theme }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="mobile-theme">手机默认主题</label>
+              <select
+                id="mobile-theme"
+                name="appTheme"
+                [(ngModel)]="config.appTheme"
+              >
+                <option ngValue="Current">沿用桌面主题</option>
+                @for (theme of themes; track theme) {
+                  <option [ngValue]="theme">{{ theme }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <h2>首页搜索</h2>
+          <label class="check"
+            ><input
+              type="checkbox"
+              name="openSearch"
+              [(ngModel)]="config.openSearch"
+            />
+            显示搜索框</label
+          >
+          <ul class="engine-list" aria-label="搜索引擎顺序">
+            @for (
+              engine of config.engines;
+              track engine.index;
+              let index = $index
+            ) {
+              <li>
+                <label class="check"
+                  ><input
+                    type="checkbox"
+                    [name]="'engine-' + engine.index"
+                    [ngModel]="!engine.blocked"
+                    (ngModelChange)="engine.blocked = !$event"
+                  />
+                  {{ engine.name }}</label
+                >
+                <div class="actions">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    (click)="changeEnginePosition(index, -1)"
+                    [disabled]="index === 0"
+                    [attr.aria-label]="'上移 ' + engine.name"
+                  >
+                    上移
+                  </button>
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    (click)="changeEnginePosition(index, 1)"
+                    [disabled]="index === config.engines.length - 1"
+                    [attr.aria-label]="'下移 ' + engine.name"
+                  >
+                    下移
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            [nzLoading]="pending"
+            [disabled]="loading || conflict || !config.title.trim()"
+          >
+            保存设置
+          </button>
+        </form>
+      }
+    </main>
+  </div>
+}
+
+<nz-drawer
+  [nzVisible]="!!pinDraft"
+  [nzWidth]="'min(100vw, 480px)'"
+  [nzMaskClosable]="false"
+  nzTitle="编辑首页置顶"
+  (nzOnClose)="!pending && (pinDraft = null)"
+>
+  <ng-container *nzDrawerContent>
+    @if (pinDraft; as draft) {
+      <form class="editor" (ngSubmit)="savePin()">
+        <p class="breadcrumb">{{ draft.row.label }}</p>
+        @if (error) {
+          <p class="error banner" role="alert">{{ error }}</p>
+        }
+        @if (draft.row.inherited || draft.row.entry.ownVisible) {
+          <p class="muted">该网站目前隐藏，取消隐藏后才会在前台展示。</p>
+        }
+        <fieldset>
+          <legend>置顶主题</legend>
+          <label class="check"
+            ><input type="checkbox" name="side" [(ngModel)]="draft.side" />Side
+            · 快捷图标</label
+          >
+          <label class="check"
+            ><input
+              type="checkbox"
+              name="shortcut"
+              [(ngModel)]="draft.shortcut"
+            />Shortcut · 大图标或 Dock</label
+          >
+          <p class="site-url">两项都不选即取消置顶，不会删除网站。</p>
+        </fieldset>
+        <label for="pin-order">置顶顺序</label>
+        <input
+          nz-input
+          id="pin-order"
+          name="index"
+          type="number"
+          step="1"
+          [(ngModel)]="draft.index"
+        />
+        <p class="site-url">
+          两个主题共用此顺序。数字越小越靠前，可用负数；留空使用默认顺序。
+        </p>
+        <div class="actions editor-actions">
+          <button
+            nz-button
+            type="button"
+            (click)="pinDraft = null"
+            [disabled]="pending"
+          >
+            {{ conflict ? '关闭' : '取消' }}
+          </button>
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            [nzLoading]="pending"
+            [disabled]="loading || conflict || !validPinIndex()"
+          >
+            保存置顶
+          </button>
+        </div>
+      </form>
+    }
+  </ng-container>
+</nz-drawer>
+
+<nz-drawer
+  [nzVisible]="!!editor"
+  [nzWidth]="'min(100vw, 480px)'"
+  [nzMaskClosable]="false"
+  [nzTitle]="
+    (editor?.action === 'create'
+      ? '新增'
+      : editor?.action === 'move'
+        ? '移动'
+        : '编辑') + (editor?.kind === 'category' ? '分类' : '网站')
+  "
+  (nzOnClose)="!pending && (editor = null)"
+>
+  <ng-container *nzDrawerContent>
+    @if (editor; as edit) {
+      <form
+        nz-form
+        nzLayout="vertical"
+        class="editor"
+        (ngSubmit)="saveEditor(edit)"
+      >
+        @if (edit.row; as row) {
+          <p class="breadcrumb">{{ row.label }}</p>
+        }
+        @if (edit.action === 'move') {
+          <label for="target">目标分类</label>
+          <select id="target" name="target" [(ngModel)]="edit.parent">
+            <option
+              [ngValue]="key(edit.row?.path?.slice(0, -1) || [])"
+              disabled
+            >
+              选择目标分类
+            </option>
+            @for (target of moveTargets(edit); track key(target.path)) {
+              <option [ngValue]="key(target.path)">{{ target.label }}</option>
+            }
+          </select>
+          @if (!moveTargets(edit).length) {
+            <p class="muted">暂无符合层级要求的目标分类。</p>
+          }
+        } @else {
+          <label for="entry-name">{{
+            edit.kind === 'category' ? '分类名称' : '网站名称'
+          }}</label>
+          <input
+            nz-input
+            id="entry-name"
+            name="name"
+            [(ngModel)]="edit.fields.name"
+            [maxlength]="edit.kind === 'category' ? 120 : 200"
+            required
+          />
+          @if (edit.kind === 'website') {
+            <label for="entry-url">网址</label>
+            <input
+              nz-input
+              id="entry-url"
+              name="url"
+              type="url"
+              [(ngModel)]="edit.fields.url"
+              required
+            />
+            <label for="entry-desc">描述</label>
+            <textarea
+              nz-input
+              id="entry-desc"
+              name="desc"
+              rows="3"
+              [(ngModel)]="edit.fields.desc"
+            ></textarea>
+            <label for="entry-icon">图标地址</label>
+            <input
+              nz-input
+              id="entry-icon"
+              name="icon"
+              [(ngModel)]="edit.fields.icon"
+            />
+            <fieldset>
+              <legend>标签</legend>
+              @for (tag of edit.fields.tags; track $index; let index = $index) {
+                <div class="tag-row">
+                  <label [for]="'tag-url-' + index">{{
+                    tagName(tag.id)
+                  }}</label>
+                  <input
+                    nz-input
+                    [id]="'tag-url-' + index"
+                    [name]="'tag-url-' + index"
+                    placeholder="可选链接"
+                    [(ngModel)]="tag.url"
+                  />
+                  <button
+                    nz-button
+                    nzDanger
+                    type="button"
+                    (click)="edit.fields.tags.splice(index, 1)"
+                    [attr.aria-label]="'移除标签 ' + tagName(tag.id)"
+                  >
+                    移除
+                  </button>
+                </div>
+              }
+              <div class="tag-row">
+                <select
+                  name="newTag"
+                  [(ngModel)]="newTag"
+                  aria-label="选择标签"
+                >
+                  <option value="">选择标签</option>
+                  @for (tag of state()?.tags; track $index) {
+                    <option [value]="tag.id">{{ tag.name }}</option>
+                  }</select
+                ><button
+                  nz-button
+                  type="button"
+                  (click)="addTag(edit)"
+                  [disabled]="!newTag"
+                >
+                  添加
+                </button>
+              </div>
+            </fieldset>
+          }
+          <label class="check"
+            ><input
+              type="checkbox"
+              name="hidden"
+              [(ngModel)]="edit.fields.hidden"
+            />
+            对访客隐藏</label
+          >
+        }
+        @if (error) {
+          <p class="error banner" role="alert">{{ error }}</p>
+        }
+        <div class="actions editor-actions">
+          @if (conflict) {
+            <button nz-button type="button" (click)="reload()">重新加载</button>
+          }
+          <button
+            nz-button
+            type="button"
+            (click)="editor = null"
+            [disabled]="pending"
+          >
+            取消
+          </button>
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            [nzLoading]="pending"
+            [disabled]="
+              conflict ||
+              (edit.action === 'move'
+                ? !moveTargets(edit).length ||
+                  edit.parent === key(edit.row?.path?.slice(0, -1) || [])
+                : !edit.fields.name.trim() ||
+                  (edit.kind === 'website' && !edit.fields.url.trim()))
+            "
+          >
+            {{ edit.action === 'move' ? '确认移动' : '保存' }}
+          </button>
+        </div>
+      </form>
+    }
+  </ng-container>
+</nz-drawer>

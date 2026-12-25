@@ -58,6 +58,18 @@
               "outputHashing": "all",
               "serviceWorker": "ngsw-config.json"
             },
+            "local": {
+              "outputPath": "dist-local",
+              "index": { "input": "src/index.local.html", "output": "index.html" },
+              "browser": "src/main.local.ts",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/store/visitor-seed.ts",
+                  "with": "src/app/core/store/visitor-seed.local.ts"
+                }
+              ],
+              "serviceWorker": false
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

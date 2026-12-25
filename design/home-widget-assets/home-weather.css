@@ -1,0 +1,156 @@
+.widgets .cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1440px;
+  margin-inline: auto;
+  gap: 12px;
+}
+
+.widgets .cards > section {
+  height: 312px;
+  padding: 12px;
+}
+
+.widgets .cards > section > .top {
+  min-height: 40px;
+  padding-bottom: 6px;
+}
+
+.widgets .controls button {
+  min-width: 34px;
+}
+.widgets #sheet {
+  padding-top: 8px;
+}
+.widgets .calendar h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.widgets .almanac {
+  margin: 8px 0;
+  padding: 10px 14px;
+}
+.widgets .almanac b {
+  font-size: 46px;
+}
+.widgets .week span {
+  height: 22px;
+  line-height: 22px;
+}
+.widgets .grid button {
+  min-height: 28px;
+}
+.widgets .legend {
+  padding: 6px 0 4px;
+}
+.widgets li {
+  grid-template-columns: 20px 32px minmax(0, 1fr) auto;
+  min-height: 42px;
+}
+.widgets .site-link {
+  min-height: 40px;
+}
+.widgets .site-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.widgets .birthday-content {
+  margin-top: 6px;
+}
+.widgets .birthday-list {
+  --birthday-row-height: 46px;
+}
+
+.weather-location {
+  color: var(--muted);
+}
+
+.weather-body {
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.weather-now strong {
+  display: block;
+  color: var(--accent);
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+
+.weather-icon {
+  font-size: 38px;
+  line-height: 1;
+}
+.weather-range {
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+
+.weather-forecast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+  text-align: center;
+}
+
+.weather-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.weather-day strong {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.weather-note {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--muted);
+}
+
+@container (max-width: 1079px) {
+  .widgets .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 639px) {
+  .widgets .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .widgets .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .widgets .cards > section {
+    height: 400px;
+  }
+  .widgets .controls button {
+    min-width: 44px;
+  }
+  .widgets .grid button {
+    min-height: 40px;
+  }
+  .widgets .site-link {
+    min-height: 44px;
+  }
+  .widgets .birthday-list {
+    --birthday-row-height: 50px;
+  }
+}

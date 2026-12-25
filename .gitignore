@@ -3,6 +3,7 @@
 # Compiled output
 /dist
 /dist-pages
+/dist-local
 /tmp
 /out-tsc
 /bazel-out
@@ -40,6 +41,7 @@ Thumbs.db
 
 # build output
 src/index.html
+src/index.local.html
 /src/generated/
 /.local/
 test.md

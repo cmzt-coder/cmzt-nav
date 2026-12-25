@@ -10,10 +10,10 @@ import {
   NavigationEnd,
   RouterOutlet,
 } from '@angular/router'
-import { queryString, setLocation, isMobile } from '@/core/utils'
+import { getDefaultTheme, setLocation } from '@/core/utils'
 import { en_US, NzI18nService, zh_CN } from 'ng-zorro-antd/i18n'
 import { getLocale } from '@/core/locale'
-import { settings } from '@/core/store'
+import { search, settings } from '@/core/store'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
 import { $t } from '@/core/locale'
@@ -88,13 +88,13 @@ export class AppComponent {
 
   private updateDocumentTitle() {
     const url = this.router.url.split('?')[0].slice(1)
-    const theme = (url === '' ? settings().theme : url).toLowerCase()
+    const theme = (url || getDefaultTheme()).toLowerCase()
     const title = settings()[`${theme}DocTitle`]
     document.title = title || settings().title
   }
 
   ngOnInit() {
-    this.goRoute()
+    document.body.classList.toggle('cmzt-search-disabled', !settings().openSearch || !search().list.some((engine) => !engine.blocked))
     this.activatedRoute.queryParams.subscribe(setLocation)
     this.setLocale()
   }
@@ -107,18 +107,4 @@ export class AppComponent {
     }
   }
 
-  private goRoute() {
-    // is App
-    const { appTheme } = settings()
-    if (appTheme !== 'Current' && isMobile()) {
-      const url = (this.router.url.split('?')[0] || '').toLowerCase()
-      const { id, q } = queryString()
-      const queryParams = { id, q }
-      const path = '/' + String(appTheme).toLowerCase()
-
-      if (!url.includes(path)) {
-        this.router.navigate([path], { queryParams })
-      }
-    }
-  }
 }

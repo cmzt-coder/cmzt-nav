@@ -8,16 +8,23 @@ import { CommonModule } from '@angular/common'
 import { navs } from '@/core/store'
 import type { IWebProps } from '@/core/types'
 import { TopType } from '@/core/types'
-import { queryString, fuzzySearch, isMobile, getDefaultTheme } from '@/core/utils'
-import { isNumber } from '@/core/utils/pureUtils'
+import {
+  queryString,
+  fuzzySearch,
+  isMobile,
+  getDefaultTheme,
+} from '@/core/utils'
+import {
+  MOBILE_DOCK_COUNT,
+  pinSortIndex,
+  SHORTCUT_PIN_LIMIT,
+} from '@/core/utils/home-pins'
 import { ActivatedRoute, Router } from '@angular/router'
 import { CommonService } from '@/core/services/common'
 import { JumpService } from '@/core/services/jump'
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip'
-import { DEFAULT_SORT_INDEX } from '@/core/constants/symbol'
 import { CardComponent } from '@/features/navigation/card/index.component'
 import event from '@/core/utils/mitt'
-
 
 @Component({
   standalone: true,
@@ -30,7 +37,7 @@ export class WebListComponent {
   @Input() type: 'dock' | '' = ''
   @Input() dockCount = 4
   @Input() iconSize = 70
-  @Input() max: number = 110
+  @Input() max: number = SHORTCUT_PIN_LIMIT
   @Input() search = true
   @Input() overflow = false
 
@@ -47,14 +54,17 @@ export class WebListComponent {
   ngOnInit() {
     this.getTopWeb()
     const pinnedWebsites = this.dataList
-    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      const { q } = queryString()
-      if (this.search && q.trim()) {
-        this.dataList = fuzzySearch(navs(), q)[0]?.nav.slice(0, this.max) ?? []
-      } else {
-        this.dataList = pinnedWebsites
-      }
-    })
+    this.activatedRoute.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const { q } = queryString()
+        if (this.search && q.trim()) {
+          this.dataList =
+            fuzzySearch(navs(), q)[0]?.nav.slice(0, this.max) ?? []
+        } else {
+          this.dataList = pinnedWebsites
+        }
+      })
   }
 
   // 获取置顶WEB
@@ -93,14 +103,11 @@ export class WebListComponent {
     }
     r(navs())
 
-    // @ts-ignore
-    this.dataList = dataList.sort((a: any, b: any) => {
-      const aIdx = isNumber(a.index) ? Number(a.index) : DEFAULT_SORT_INDEX
-      const bIdx = isNumber(b.index) ? Number(b.index) : DEFAULT_SORT_INDEX
-      return aIdx - bIdx
-    })
+    this.dataList = dataList.sort(
+      (a, b) => pinSortIndex(a.index) - pinSortIndex(b.index),
+    )
     if (this.type === 'dock') {
-      const dockCount = isMobile() ? 5 : this.dockCount
+      const dockCount = isMobile() ? MOBILE_DOCK_COUNT : this.dockCount
       dockList = this.dataList.slice(0, dockCount)
       event.emit('DOCK_LIST', dockList)
       this.dataList = this.dataList.slice(dockCount)

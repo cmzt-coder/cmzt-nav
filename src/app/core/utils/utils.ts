@@ -15,7 +15,7 @@ interface TemplateData {
 
 export function compilerTemplate(str: string): string {
   const data: TemplateData = {
-    total: websiteCount,
+    total: websiteCount(),
     hostname: window.location.hostname,
     year: new Date().getFullYear(),
   }

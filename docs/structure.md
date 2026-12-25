@@ -29,11 +29,11 @@ nav3-dev/
 │   │   ├── core/            # 状态与设施：constants、locale、services、store、types、utils
 │   │   ├── shared/          # 通用 UI：cmzt-icon、logo、footer、fixbar、no-data、pipes 等
 │   │   ├── features/
-│   │   │   ├── directory/   # 目录浏览：sidebar、class-tabs、breadcrumb、web-more-menu
+│   │   │   ├── directory/   # 目录浏览：sidebar、class-tabs、breadcrumb
 │   │   │   ├── navigation/  # 网站列表：card、web-list、tag-list
 │   │   │   ├── search/      # 搜索：search
 │   │   │   └── widgets/     # 首页小组件：calendar、countdown、holiday 等
-│   │   └── themes/          # 六套展示主题：light、mobile、shortcut、side、sim、super
+│   │   └── themes/          # 两套展示主题：side、shortcut
 │   ├── assets/fonts/        # 字体
 │   ├── styles/              # 全局样式入口 index.scss 与 dark / nprogress / tailwind
 │   ├── generated/           # 生成物，已忽略

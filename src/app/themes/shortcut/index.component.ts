@@ -3,8 +3,7 @@
 
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { NgStyle } from '@angular/common'
-import { isDark as isDarkFn, getDateTime, isMobile } from '@/core/utils'
+import { getDateTime, isMobile } from '@/core/utils'
 import { settings } from '@/core/store'
 import type { IWebProps } from '@/core/types'
 import { JumpService } from '@/core/services/jump'
@@ -20,7 +19,6 @@ import event from '@/core/utils/mitt'
   standalone: true,
   imports: [
     CommonModule,
-    NgStyle,
     SearchComponent,
     NzTooltipModule,
     FixbarComponent,
@@ -36,8 +34,7 @@ export default class ShortcutComponent {
   readonly settings = settings()
   readonly isMobile = isMobile()
   readonly shortcutThemeImage = settings().shortcutThemeImages?.[0]?.['src']
-  isDark: boolean = isDarkFn()
-  timer: any = null
+  private timer: number | undefined
   month = 0
   date = 0
   hours = ''
@@ -46,27 +43,23 @@ export default class ShortcutComponent {
   dayText = ''
   dockList: IWebProps[] = []
   iconSize: number = 0
-  frameLoad = false
+
+  private readonly updateDock = (dockList: unknown) => {
+    this.dockList = dockList as IWebProps[]
+  }
+
+  private readonly onVisibilityChange = () => {
+    window.clearTimeout(this.timer)
+    if (!document.hidden) this.getDateTime()
+  }
 
   constructor(public jumpService: JumpService) {
-    event.on('EVENT_DARK', (isDark: any) => {
-      this.isDark = isDark
-    })
-    event.on('DOCK_LIST', (dockList: any) => {
-      this.dockList = dockList
-    })
+    event.on('DOCK_LIST', this.updateDock)
     this.getDateTime()
   }
 
   ngOnInit() {
-    document.addEventListener('visibilitychange', (e: any) => {
-      const hide = e.target.hidden
-      if (hide) {
-        clearTimeout(this.timer)
-      } else {
-        this.getDateTime()
-      }
-    })
+    document.addEventListener('visibilitychange', this.onVisibilityChange)
   }
 
   handleMouseLeave(e: any) {
@@ -132,7 +125,7 @@ export default class ShortcutComponent {
   }
 
   getDateTime() {
-    this.timer = setTimeout(() => {
+    this.timer = window.setTimeout(() => {
       this.getDateTime()
     }, 1000)
     const { hours, minutes, seconds, month, date, dayText } = getDateTime()
@@ -145,14 +138,12 @@ export default class ShortcutComponent {
   }
 
   ngOnDestroy() {
-    clearTimeout(this.timer)
+    window.clearTimeout(this.timer)
+    document.removeEventListener('visibilitychange', this.onVisibilityChange)
+    event.off('DOCK_LIST', this.updateDock)
   }
 
   trackByItemWeb(a: any, item: any) {
     return item.id
-  }
-
-  iframeLoad() {
-    this.frameLoad = true
   }
 }

@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>CMZT · AI 搜索原型</title>
+    <link rel="icon" href="a-index/app/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f6f9;
+        --paper: #fff;
+        --ink: #202638;
+        --muted: #616c80;
+        --line: #dde1eb;
+        --brand: #3349be;
+        --soft: #eef1ff;
+        --tag: #e4eaff;
+        --shadow: 0 10px 32px #18255a09;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #151821;
+        --paper: #202531;
+        --ink: #edf0fa;
+        --muted: #b0b8cc;
+        --line: #383f50;
+        --brand: #aebbff;
+        --soft: #2c3450;
+        --tag: #364265;
+        --shadow: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 system-ui,
+          -apple-system,
+          'PingFang SC',
+          sans-serif;
+      }
+      button,
+      input,
+      a {
+        font: inherit;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        color: inherit;
+        background: var(--paper);
+        cursor: pointer;
+      }
+      button,
+      .link {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 12px;
+      }
+      a {
+        color: var(--brand);
+      }
+      button:hover,
+      .link:hover {
+        border-color: var(--brand);
+      }
+      :focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      header {
+        height: 62px;
+        padding: 0 clamp(14px, 5vw, 80px);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+      }
+      header img {
+        width: 103px;
+      }
+      header small {
+        border-left: 1px solid var(--line);
+        padding-left: 14px;
+        color: var(--muted);
+      }
+      #theme {
+        margin-left: auto;
+      }
+      main {
+        max-width: 930px;
+        margin: auto;
+        padding: clamp(28px, 5vw, 68px) 16px 48px;
+      }
+      .overline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--brand);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        font-weight: 650;
+      }
+      .overline:before {
+        content: '';
+        width: 20px;
+        border-top: 2px solid;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        letter-spacing: -0.055em;
+        line-height: 1.25;
+        margin: 7px 0;
+      }
+      .intro,
+      .meta,
+      .status,
+      footer,
+      .sub,
+      .caption {
+        color: var(--muted);
+      }
+      .intro {
+        margin-bottom: 20px;
+      }
+      form {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      form:focus-within {
+        border-color: var(--brand);
+      }
+      input {
+        min-width: 0;
+        flex: 1;
+        border: 0;
+        padding: 4px 9px;
+        color: var(--ink);
+        background: transparent;
+      }
+      form button {
+        white-space: nowrap;
+      }
+      .primary {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--paper);
+        font-weight: 650;
+      }
+      .examples,
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .examples {
+        margin: 12px 0 22px;
+      }
+      .examples button {
+        border-radius: 99px;
+        font-size: 13px;
+        background: transparent;
+      }
+      .caption,
+      .meta,
+      .status,
+      footer,
+      .sub {
+        font-size: 13px;
+      }
+      .board {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .modes button {
+        border: 0;
+        font-size: 14px;
+        background: transparent;
+      }
+      .modes [aria-pressed='true'] {
+        color: var(--brand);
+        background: var(--soft);
+        font-weight: 650;
+      }
+      .panel {
+        padding: clamp(16px, 3vw, 28px);
+      }
+      .panel h2 {
+        font-size: 21px;
+        line-height: 1.4;
+        margin: 4px 0 12px;
+        overflow-wrap: anywhere;
+      }
+      .rows {
+        display: grid;
+        gap: 8px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .row:last-child {
+        border-bottom: 0;
+      }
+      .row .icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--soft);
+        color: var(--brand);
+        font-weight: 700;
+        flex: none;
+      }
+      .row .info {
+        flex: 1;
+        min-width: 0;
+      }
+      .row a {
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .row a:hover {
+        text-decoration: underline;
+      }
+      .reason {
+        margin-top: 3px;
+        font-size: 14px;
+      }
+      .actions {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .link {
+        text-decoration: none;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+      }
+      .source {
+        margin: 12px 0 0;
+        padding-left: 21px;
+      }
+      .answer {
+        padding: 14px;
+        border-left: 3px solid var(--brand);
+        background: var(--soft);
+        border-radius: 0 8px 8px 0;
+      }
+      .status:not(:empty) {
+        margin-top: 12px;
+      }
+      footer {
+        padding: 14px 2px;
+      }
+      .empty {
+        padding: 16px 0;
+      }
+      .mode-note {
+        float: right;
+        margin-left: auto;
+        align-self: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .manual {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+        padding: 6px;
+      }
+      .manual input {
+        width: 100%;
+      }
+      @media (max-width: 580px) {
+        header small {
+          display: none;
+        }
+        form {
+          flex-wrap: wrap;
+        }
+        form input {
+          flex-basis: 100%;
+          min-height: 44px;
+        }
+        form button {
+          flex: 1;
+        }
+        button,
+        .link {
+          min-height: 44px;
+        }
+        .mode-note {
+          display: none;
+        }
+        .modes {
+          padding: 6px;
+        }
+        .modes button {
+          flex: 1;
+          padding-inline: 4px;
+        }
+        .row {
+          align-items: flex-start;
+        }
+        .row .icon {
+          width: 32px;
+          height: 32px;
+        }
+        .examples {
+          gap: 5px;
+        }
+        .caption {
+          flex-basis: 100%;
+        }
+        .actions > * {
+          text-align: center;
+          justify-content: center;
+        }
+        .panel h2 {
+          font-size: 19px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img id="brand" src="a-index/horizontal-light.svg" alt="CMZT" /><small
+        >导航站 / 搜索工作台</small
+      ><button type="button" id="theme" aria-label="切换深浅色">
+        切换深浅色
+      </button>
+    </header>
+    <main>
+      <div class="overline">SEARCH LAB · 交互原型</div>
+      <h1>找工具，从一个问题开始。</h1>
+      <p class="intro">按名称搜索，或用一句话描述你要做的事。</p>
+      <form id="form" role="search">
+        <input
+          id="query"
+          type="search"
+          required
+          aria-label="输入站名、关键词或问题"
+          placeholder="输入站名、关键词或问题"
+          autocomplete="off"
+        /><button type="submit">站内搜索</button
+        ><button class="primary" id="ask" type="button">✦ AI 找站</button>
+      </form>
+      <div class="examples">
+        <span class="caption">试试这些问题</span
+        ><button data-demo="flow">和同事一起画流程图</button
+        ><button data-demo="image">批量压缩 PNG 图片</button
+        ><button data-demo="none">找一个观星地图</button>
+      </div>
+      <section class="board" aria-label="搜索结果预览">
+        <div class="modes" role="group" aria-label="查看方式">
+          <button data-mode="local" aria-pressed="true">站内搜索</button
+          ><button data-mode="ai" aria-pressed="false">AI 找站</button
+          ><button data-mode="web" aria-pressed="false">全网回答</button
+          ><span class="mode-note">离线演示</span>
+        </div>
+        <div class="panel">
+          <div id="result" aria-live="polite"></div>
+          <div class="actions" id="actions" hidden>
+            <button id="online" type="button">用 DeepSeek 搜全网 →</button
+            ><a
+              class="link"
+              id="doubao"
+              href="https://www.doubao.com/chat"
+              target="_blank"
+              rel="noopener noreferrer"
+              >复制问题并打开豆包 ↗</a
+            >
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <label class="manual" id="manual" hidden
+            >未能自动复制，请手动复制：<input
+              id="copyText"
+              readonly
+              aria-label="需要复制的问题"
+          /></label>
+        </div>
+      </section>
+      <footer>
+        Enter：站内搜索　·　⌘ / Ctrl + Enter：AI 找站<br />静态原型：仅含五个已收录站点的示例，不联网检索、不调用模型、不保存问题。
+      </footer>
+    </main>
+    <script>
+      // 仅展示公开目录中的少量站点；演示用的回答不是模型输出。
+      const groups = {
+        flow: {
+          q: '我想和同事一起画流程图，有哪些工具？',
+          keys: [
+            '流程图',
+            '白板',
+            '协作',
+            '画图',
+            'processon',
+            'excalidraw',
+            'figma',
+          ],
+          answer:
+            '如果你更看重流程节点和连线，可以先试 ProcessOn；如果主要是和同事讨论草图，可以先试 Excalidraw。需要核对协作人数、费用或登录要求时，请以产品官网的当前说明为准。',
+        },
+        image: {
+          q: '有没有可以批量压缩 PNG 图片的工具？',
+          keys: ['图片', '压缩', 'png', 'jpg', 'squoosh', 'tinypng'],
+          answer:
+            '批量处理图片，可以先看 TinyPNG；希望逐张对比画质和文件大小，可以试 Squoosh。这是两种不同的工作方式，批量上传数量和格式限制请到产品页核对。',
+        },
+        none: { q: '想找一个观星地图，哪里可以看到星座？' },
+      }
+      const sites = [
+        [
+          'flow',
+          'ProcessOn',
+          'https://www.processon.com',
+          '优质网站 / 专业设计 / 工具',
+          '适合把流程拆成节点和连线，和同事一起梳理步骤。',
+        ],
+        [
+          'flow',
+          'Excalidraw Whiteboard',
+          'https://excalidraw.com',
+          '优质网站 / 专业设计 / 工具',
+          '适合先画草图，用白板讨论流程分支。',
+        ],
+        [
+          'flow',
+          'Figma',
+          'https://www.figma.com',
+          '优质网站 / 专业设计 / 工具',
+          '如果流程还要连到界面设计，可把两者放在同一设计稿里。',
+        ],
+        [
+          'image',
+          'TinyPNG',
+          'https://tinypng.com',
+          '实用工具 / 优秀工具 / 压缩工具',
+          '批量压缩场景可以先试这个入口。',
+        ],
+        [
+          'image',
+          'Squoosh',
+          'https://squoosh.app',
+          '实用工具 / 优秀工具 / 压缩工具',
+          '需要比较画质、调整压缩参数时更合适。',
+        ],
+      ]
+      const $ = (id) => document.getElementById(id),
+        el = (tag, cls, txt) => {
+          const e = document.createElement(tag)
+          if (cls) e.className = cls
+          if (txt) e.textContent = txt
+          return e
+        },
+        ext = (name, url) => {
+          const a = el('a', '', name)
+          a.href = url
+          a.target = '_blank'
+          a.rel = 'noopener noreferrer'
+          return a
+        }
+      const input = $('query'),
+        result = $('result')
+      let mode = 'local',
+        question = ''
+      function clearCopy() {
+        $('manual').hidden = true
+        $('status').textContent = ''
+      }
+      function classify(q) {
+        return ['flow', 'image'].find((k) =>
+          groups[k].keys.some((word) => q.toLowerCase().includes(word)),
+        )
+      }
+      function rows(items, reason) {
+        const box = el('div', 'rows')
+        for (const [, name, url, cat, why] of items) {
+          const row = el('div', 'row'),
+            icon = el('span', 'icon', name[0]),
+            info = el('div', 'info')
+          icon.setAttribute('aria-hidden', 'true')
+          info.append(ext(name + ' ↗', url), el('div', 'sub', cat))
+          if (reason) info.append(el('p', 'reason', why))
+          row.append(icon, info)
+          box.append(row)
+        }
+        return box
+      }
+      function render() {
+        clearCopy()
+        result.replaceChildren()
+        document
+          .querySelectorAll('[data-mode]')
+          .forEach((b) =>
+            b.setAttribute('aria-pressed', String(b.dataset.mode === mode)),
+          )
+        $('actions').hidden = !question
+        $('online').hidden = mode === 'web'
+        if (!question) {
+          result.append(
+            el('div', 'overline', 'DIRECTORY / 公开目录样例'),
+            el('h2', '', '从这些已收录站点开始'),
+            rows([sites[0], sites[1], sites[3]], false),
+          )
+          return
+        }
+        const group = classify(question),
+          matches = sites.filter((s) =>
+            mode === 'local'
+              ? [s[1], s[2], s[3]].some((v) =>
+                  v.toLowerCase().includes(question.toLowerCase()),
+                )
+              : s[0] === group,
+          )
+        result.append(
+          el(
+            'div',
+            'overline',
+            {
+              ai: 'AI FINDER / 本站推荐',
+              local: 'DIRECTORY / 关键词匹配',
+              web: 'DEEPSEEK / 全网回答示例',
+            }[mode],
+          ),
+          el('h2', '', question),
+        )
+        if (mode === 'web') {
+          if (!group) {
+            result.append(
+              el(
+                'p',
+                'empty',
+                '这个问题没有预置的联网回答。正式版将在此展示检索结果；本原型不会生成答案或引用。',
+              ),
+            )
+            return
+          }
+          result.append(
+            el('p', 'answer', groups[group].answer),
+            el('p', 'meta', '示例来源 · 可打开官网核对，非实时检索'),
+          )
+          const list = el('ol', 'source')
+          for (const [, name, url] of matches.slice(0, 2)) {
+            const li = el('li')
+            li.append(ext(name + ' 产品官网 ↗', url))
+            list.append(li)
+          }
+          result.append(list)
+          return
+        }
+        if (matches.length) {
+          result.append(
+            el(
+              'p',
+              'meta',
+              mode === 'ai'
+                ? `从本站样例中推荐 ${matches.length} 个工具 · 理由为预设演示`
+                : `找到 ${matches.length} 个匹配站点`,
+            ),
+            rows(matches, mode === 'ai'),
+          )
+        } else
+          result.append(
+            el(
+              'p',
+              'empty',
+              mode === 'local'
+                ? '没有匹配的名称、分类或网址。可以改用「AI 找站」按需求查找。'
+                : '本站样例里没有合适的工具。可以继续搜全网，或复制问题到豆包。',
+            ),
+          )
+      }
+      function search(next) {
+        if (!input.value.trim()) {
+          input.setCustomValidity('请先输入站名或问题')
+          input.reportValidity()
+          input.focus()
+          return
+        }
+        mode = next
+        question = input.value.trim()
+        render()
+      }
+      $('form').onsubmit = (e) => {
+        e.preventDefault()
+        search('local')
+      }
+      $('ask').onclick = () => search('ai')
+      $('online').onclick = () => {
+        mode = 'web'
+        render()
+      }
+      input.oninput = () => {
+        input.setCustomValidity('')
+        if (!input.value.trim()) {
+          question = ''
+          mode = 'local'
+          render()
+        }
+      }
+      input.onkeydown = (e) => {
+        if (!e.isComposing && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault()
+          search('ai')
+        }
+      }
+      document
+        .querySelectorAll('[data-mode]')
+        .forEach((b) => (b.onclick = () => search(b.dataset.mode)))
+      document.querySelectorAll('[data-demo]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            input.setCustomValidity('')
+            input.value = groups[b.dataset.demo].q
+            search('ai')
+          }),
+      )
+      $('doubao').onclick = async () => {
+        const q = question
+        try {
+          await navigator.clipboard.writeText(q)
+          if (question === q)
+            $('status').textContent = '问题已复制，请在豆包中粘贴。'
+        } catch {
+          if (question === q) {
+            $('manual').hidden = false
+            $('copyText').value = q
+            $('copyText').focus()
+            $('copyText').select()
+          }
+        }
+      }
+      function theme(dark) {
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        $('brand').src = `a-index/horizontal-${dark ? 'dark' : 'light'}.svg`
+        $('theme').textContent = dark ? '浅色模式' : '深色模式'
+      }
+      $('theme').onclick = () =>
+        theme(document.documentElement.dataset.theme !== 'dark')
+      theme(matchMedia('(prefers-color-scheme: dark)').matches)
+      render()
+    </script>
+  </body>
+</html>

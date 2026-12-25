@@ -23,7 +23,7 @@
         [search]="false"
         [overflow]="true"
         [iconSize]="35"
-        [max]="9999"
+        [max]="sidePinLimit"
       />
     </div>
 
@@ -91,7 +91,4 @@
   </div>
 </main>
 
-<app-fixbar
-  (onCollapse)="commonService.onCollapseAll($event)"
-  [collapsed]="commonService.collapsed"
-/>
+<app-fixbar currentTheme="Side" />

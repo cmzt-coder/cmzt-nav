@@ -1,0 +1,71 @@
+<div class="weather-top">
+  <h2 id="weather-title">天气</h2>
+  <span class="location" [title]="location()">{{ location() }}</span>
+</div>
+<div class="weather-body" aria-live="polite">
+  @if (weather(); as now) {
+    <div class="weather-now">
+      <div>
+        <strong>{{ now.temperature }}°</strong><span>{{ now.label }}</span>
+      </div>
+      <span class="weather-icon" aria-hidden="true">{{ now.icon }}</span>
+    </div>
+    <p class="weather-range">
+      最高 {{ now.today.high }}° · 最低 {{ now.today.low }}°
+    </p>
+    <div class="weather-forecast" role="list" aria-label="未来三天预报">
+      @for (day of now.forecast; track $index) {
+        <div class="weather-day" role="listitem">
+          <span>{{ forecastDays[$index] }}</span>
+          <span role="img" [attr.aria-label]="day.label">{{ day.icon }}</span>
+          <strong>{{ day.high }}° / {{ day.low }}°</strong>
+        </div>
+      }
+    </div>
+  } @else {
+    <p>
+      @switch (status()) {
+        @case ('loading') {
+          正在查询当前位置的天气…
+        }
+        @case ('location-error') {
+          无法获取位置，请检查浏览器定位权限后重试。
+        }
+        @case ('weather-error') {
+          暂时无法获取天气，请稍后重试。
+        }
+        @default {
+          启用定位后，显示当前位置的天气。
+        }
+      }
+    </p>
+    @if (status() !== 'loading') {
+      <p class="notice">
+        授权后，浏览器会向 Open-Meteo 发送约略坐标查询天气，必要时向
+        BigDataCloud 查询地名。本站不保存坐标。
+      </p>
+      <button type="button" (click)="enable()">
+        {{ status() === 'idle' ? '启用定位' : '重试' }}
+      </button>
+    }
+  }
+</div>
+@if (weather()) {
+  <small class="weather-note">
+    <a [href]="source" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+    · °C
+    @if (localBoundary()) {
+      ·
+      <a
+        href="weather/ATTRIBUTION.txt"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="上海区界数据来源"
+        >区界</a
+      >
+    }
+    @if (locationNote()) {
+      <span> · {{ locationNote() }}</span>
+    }
+  </small>
+}

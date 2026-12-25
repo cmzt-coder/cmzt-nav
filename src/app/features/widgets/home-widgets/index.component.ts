@@ -7,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core'
+import { WeatherCardComponent } from './weather-card.component'
 import { navs } from '@/core/store'
 import { SiteVisitsService, siteUrl } from '@/core/services/site-visits'
 import {
@@ -78,6 +79,7 @@ function readAnniversaries(): Anniversary[] {
 
 @Component({
   standalone: true,
+  imports: [WeatherCardComponent],
   selector: 'app-home-widgets',
   templateUrl: './index.component.html',
   styleUrl: './index.component.scss',

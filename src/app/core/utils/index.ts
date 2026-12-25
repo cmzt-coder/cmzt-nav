@@ -10,6 +10,7 @@ import {
   ISearchItemProps,
   IWebTag,
 } from '../types'
+import type { ThemeType } from '../types'
 import { STORAGE_KEY_MAP } from '@/core/constants'
 import { CODE_SYMBOL } from '@/core/constants/symbol'
 import { SearchType } from '@/features/search/search/types'
@@ -227,52 +228,6 @@ export function randomColor(): string {
   return `#${hexColor}`
 }
 
-let randomTimer: any
-export function randomBgImg(): void {
-  if (randomTimer) {
-    clearInterval(randomTimer)
-  }
-
-  const id = 'random-light-bg'
-  const el = document.getElementById(id) || document.createElement('div')
-  const deg = randomInt(360)
-  el.id = id
-  el.className = 'dark-bg'
-  el.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: -3;
-    transition: 1s linear;
-  `
-  el.style.backgroundImage = `linear-gradient(${deg}deg, ${randomColor()} 0%, ${randomColor()} 100%)`
-  document.body.appendChild(el)
-
-  const transition = (): void => {
-    const randomBg = `linear-gradient(${deg}deg, ${randomColor()} 0%, ${randomColor()} 100%)`
-    el.style.opacity = '0.3'
-    setTimeout(() => {
-      el.style.backgroundImage = randomBg
-      el.style.opacity = '1'
-    }, 1000)
-  }
-
-  randomTimer = setInterval(transition, 10000)
-}
-
-export function removeBgImg(): void {
-  if (randomTimer) {
-    clearInterval(randomTimer)
-    randomTimer = null
-  }
-  const el = document.getElementById('random-light-bg')
-  if (el) {
-    el.parentNode?.removeChild(el)
-  }
-}
-
 export function queryString(cached: boolean = true) {
   const { href } = location
   const search = href.split('?')[1] || ''
@@ -309,12 +264,13 @@ export function setLocation() {
 }
 
 export function getDefaultSearchEngine(): ISearchItemProps {
-  let DEFAULT = (search().list[0] || {}) as ISearchItemProps
+  const enabled = search().list.filter((item) => !item.blocked)
+  let DEFAULT = (enabled[0] || {}) as ISearchItemProps
   try {
     const engine = window.localStorage.getItem(STORAGE_KEY_MAP.SEARCH_ENGINE)
     if (engine) {
       const local = JSON.parse(engine)
-      const findItem = search().list.find((item) => item.name === local.name)
+      const findItem = enabled.find((item) => item.name === local.name)
       if (findItem) {
         DEFAULT = findItem
       }
@@ -478,13 +434,10 @@ export function getDateTime() {
   } as const
 }
 
-export function getDefaultTheme() {
+export function getDefaultTheme(): ThemeType {
   const { theme, appTheme } = settings()
-  const t = isMobile() ? appTheme : theme
-  if (t === 'Current') {
-    return theme
-  }
-  return t
+  const selected = isMobile() && appTheme !== 'Current' ? appTheme : theme
+  return selected === 'Shortcut' ? 'Shortcut' : 'Side'
 }
 
 export function getClassById(id: unknown, initValue = 0, isWebId = false) {

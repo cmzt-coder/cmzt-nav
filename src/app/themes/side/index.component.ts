@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common'
 import { $t } from '@/core/locale'
 import { CommonService } from '@/core/services/common'
 import { HomeWidgetsComponent } from '@/features/widgets/home-widgets/index.component'
+import { SIDE_PIN_LIMIT } from '@/core/utils/home-pins'
 import { SearchComponent } from '@/features/search/search/index.component'
 import { NzSpinModule } from 'ng-zorro-antd/spin'
 import { CardComponent } from '@/features/navigation/card/index.component'
@@ -41,6 +42,7 @@ import { SidebarComponent } from '@/features/directory/sidebar/index.component'
   styleUrls: ['./index.component.scss'],
 })
 export default class SideComponent {
+  readonly sidePinLimit = SIDE_PIN_LIMIT
   readonly $t = $t
 
   constructor(public commonService: CommonService) {}

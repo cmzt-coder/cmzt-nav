@@ -11,7 +11,10 @@
     "test": "node --test tests/*.test.mjs",
     "start": "npm run init && ng serve --host 127.0.0.1 --port=7003",
     "local": "node scripts/serve-local.mjs",
+    "admin:reset-password": "node scripts/serve-local.mjs reset-password",
+    "admin:restore": "node scripts/serve-local.mjs restore",
     "build": "npm run init && ng build",
+    "build:local": "npm run init && node scripts/prepare.mjs --local && ng build --configuration production,local",
     "build-gh-pages": "npm run init && ng build --base-href ./ --output-path dist-pages"
   },
   "type": "module",

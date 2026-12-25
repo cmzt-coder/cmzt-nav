@@ -2,8 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 import { signal, computed } from '@angular/core'
-import publicNavs from 'src/generated/directory.json'
-import { websiteCount } from 'src/generated/config.json'
+import { directory, websiteCount as initialWebsiteCount } from './visitor-seed'
 import searchJson from '../../../../data/search.json'
 import settingsJson from '../../../../data/settings.json'
 import tagJson from '../../../../data/tag.json'
@@ -35,8 +34,22 @@ export const tagMap = computed<ITagProp>(() => {
   return map
 })
 
-export { websiteCount }
+export const websiteCount = signal(initialWebsiteCount)
 
-export const navs = signal<INavProps[]>(publicNavs as INavProps[])
+export const navs = signal<INavProps[]>(directory as INavProps[])
+
+export interface VisitorSite {
+  directory: INavProps[]
+  websiteCount: number
+  settings: ISettings
+  search: ISearchProps
+}
+
+export function applyVisitorSite(site: VisitorSite) {
+  settings.set(site.settings)
+  search.set(site.search)
+  navs.set(site.directory)
+  websiteCount.set(site.websiteCount)
+}
 
 export const component = signal<IComponentProps>(componentJson)

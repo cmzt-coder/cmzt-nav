@@ -2,7 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
-export type ThemeType = 'Light' | 'Sim' | 'Side' | 'App' | 'Shortcut' | 'Super'
+export type ThemeType = 'Side' | 'Shortcut'
 
 export enum TopType {
   Side = 1,
@@ -95,8 +95,6 @@ export type ICardType =
   | 'original'
   | 'poster'
   | 'icon'
-
-type OverType = 'overflow' | 'ellipsis'
 
 
 export interface ITagPropValues {
@@ -198,25 +196,6 @@ export interface ISettings {
   logo: string
   darkLogo: string
 
-  appCardStyle: ICardType
-  appDocTitle: string
-
-  lightCardStyle: ICardType
-  lightOverType: OverType
-  lightImages: ImageProps[]
-  lightFooterHTML: string
-  lightDocTitle: string
-
-  simThemeImages: ImageProps[]
-  simThemeDesc: string
-  simThemeHeight: number
-  simThemeAutoplay: boolean
-  simCardStyle: ICardType
-  simTitle: string
-  simOverType: OverType
-  simFooterHTML: string
-  simDocTitle: string
-
   sideThemeImages: ImageProps[]
   sideThemeHeight: number
   sideThemeAutoplay: boolean
@@ -227,17 +206,9 @@ export interface ISettings {
   sideDocTitle: string
 
   shortcutThemeImages: ImageProps[]
-  shortcutThemeShowWeather: boolean
   shortcutTitle: string
   shortcutDockCount: number
   shortcutDocTitle: string
-
-  superTitle: string
-  superOverType: OverType
-  superCardStyle: ICardType
-  superImages: ImageProps[]
-  superFooterHTML: string
-  superDocTitle: string
 
   showRate: boolean
 

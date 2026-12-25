@@ -1,0 +1,9 @@
+上海市区界数据
+来源：geoBoundaries gbOpen CHN ADM3（2017；Lee Beryman、© OpenStreetMap contributors）
+https://www.geoboundaries.org/api/current/gbOpen/CHN/ADM3/
+原始数据快照：https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/CHN/ADM3/geoBoundaries-CHN-ADM3.geojson
+调整：仅提取上海 16 个区，统一为 MultiPolygon 的坐标结构，区名中文化，坐标保留 6 位小数。
+本衍生数据库单独按 Open Data Commons Open Database License (ODbL) 1.0 发布。
+https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/copyright
+仅用于天气卡片位置标签，不作为行政区划证明。

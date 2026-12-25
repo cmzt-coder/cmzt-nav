@@ -24,6 +24,15 @@
   --componentHeight: 155px;
 }
 
+.cmzt-search-disabled app-search {
+  display: none !important;
+}
+
+cmzt-admin .category-panel .ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+  background: #eef0fe;
+  color: #3349be;
+}
+
 html {
   -ms-text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
@@ -293,7 +302,7 @@ textarea.ant-input {
   color: var(--cmzt-accent) !important;
 }
 
-:is(app-sidebar, app-mobile, app-search, app-card, app-fixbar) :focus-visible {
+:is(app-sidebar, app-search, app-card, app-fixbar) :focus-visible {
   outline: 2px solid var(--cmzt-accent);
   outline-offset: 2px;
 }

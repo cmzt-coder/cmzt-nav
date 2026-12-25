@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router'
-import LightComponent from 'src/view/light/index.component'
-import SuperComponent from 'src/view/super/index.component'
-import SimComponent from 'src/view/sim/index.component'
-import SideComponent from 'src/view/side/index.component'
-import ShortcutComponent from 'src/view/shortcut/index.component'
-import MobileComponent from 'src/view/mobile/index.component'
-import { getDefaultTheme } from 'src/utils'
+import LightComponent from '@/themes/light/index.component'
+import SuperComponent from '@/themes/super/index.component'
+import SimComponent from '@/themes/sim/index.component'
+import SideComponent from '@/themes/side/index.component'
+import ShortcutComponent from '@/themes/shortcut/index.component'
+import MobileComponent from '@/themes/mobile/index.component'
+import { getDefaultTheme } from '@/core/utils'
 
 export const routes: Routes = [
   {

@@ -52,10 +52,19 @@ const server = createServer((request, response) => {
     return
   }
 
-  let filePath = resolveFile(request.url || '/')
+  const requestUrl = request.url || '/'
+  let pathname
+  try {
+    pathname = new URL(requestUrl, `http://${host}`).pathname
+  } catch {
+    response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
+    response.end('Bad Request')
+    return
+  }
+
+  let filePath = resolveFile(requestUrl)
   if (!filePath) {
     // Hash 路由无需服务端回退；无扩展名的未知路径仍交给前端路由处理。
-    const pathname = new URL(request.url || '/', `http://${host}`).pathname
     filePath = extname(pathname) ? null : indexPath
   }
   if (!filePath) {

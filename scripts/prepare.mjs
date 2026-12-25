@@ -1,7 +1,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { prepareDirectory } from './directory.mjs'
+import { prepareDirectory } from './lib/directory.mjs'
 
 const root = new URL('../', import.meta.url)
 const readText = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -55,7 +55,7 @@ const seo = settings.openSEO
   ? `<div hidden>${websites.map((web) => `<div>${escapeHtml(web.name)}</div><p>${escapeHtml(web.desc)}</p>`).join('\n')}</div>`
   : ''
 
-let html = readText('src/main.html')
+let html = readText('src/index.template.html')
 html = fillSlot(html, 'config', metadata)
 html = fillSlot(html, 'loading', settings.loadingCode ?? '')
 html = fillSlot(html, 'seo', seo)

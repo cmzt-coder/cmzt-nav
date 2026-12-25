@@ -24,8 +24,8 @@ import { provideAnimations } from '@angular/platform-browser/animations'
 import { NZ_I18N } from 'ng-zorro-antd/i18n'
 import { zh_CN } from 'ng-zorro-antd/i18n'
 import { provideServiceWorker } from '@angular/service-worker'
-import { isMobile } from 'src/utils'
-import { unregisterServiceWorkers } from 'src/utils/sw'
+import { isMobile } from '@/core/utils'
+import { unregisterServiceWorkers } from '@/core/utils/sw'
 
 registerLocaleData(zh)
 

@@ -10,14 +10,14 @@ import {
   NavigationEnd,
   RouterOutlet,
 } from '@angular/router'
-import { queryString, setLocation, isMobile } from '../utils'
+import { queryString, setLocation, isMobile } from '@/core/utils'
 import { en_US, NzI18nService, zh_CN } from 'ng-zorro-antd/i18n'
-import { getLocale } from 'src/locale'
-import { settings } from 'src/store'
+import { getLocale } from '@/core/locale'
+import { settings } from '@/core/store'
 import { NzMessageService } from 'ng-zorro-antd/message'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
-import { $t } from 'src/locale'
-import event from 'src/utils/mitt'
+import { $t } from '@/core/locale'
+import event from '@/core/utils/mitt'
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker'
 import { filter } from 'rxjs/operators'
 

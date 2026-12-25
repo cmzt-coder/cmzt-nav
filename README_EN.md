@@ -8,4 +8,4 @@ Edit site and category data in `data/db.json`. Preparation excludes entries mark
 
 `npm run build` produces `dist/browser/` for local, Vercel and Netlify use. `npm run build-gh-pages` produces `dist-pages/browser/` for GitHub Pages deployments under a repository path.
 
-See [the Chinese README](README.md) for the code layout and [the local guide](LOCAL_README.md) for service and branding details.
+See [the Chinese README](README.md) for the code layout, [docs/operations.md](docs/operations.md) for local service details, [docs/brand.md](docs/brand.md) for branding and [docs/structure.md](docs/structure.md) for the directory rules.

@@ -7,7 +7,7 @@
   [class.!overflow-x-scroll]="isMobile"
 >
   <span *ngIf="isOver" class="arrow" (click)="handleExpand()"
-    ><nz-icon nzType="double-right" nzTheme="outline" class="arrowicon"
+    ><cmzt-icon name="double-right" class="arrowicon"
   /></span>
   <ng-container *ngFor="let item of componentList; trackBy: trackByItem">
     <ng-container [ngSwitch]="item.type">
@@ -22,7 +22,6 @@
         [class.hidden]="!item['html']"
       />
       <app-holiday *ngSwitchCase="ComponentType.Holiday" [data]="item" />
-      <app-news *ngSwitchCase="ComponentType.News" [data]="item" />
       <app-carousel *ngSwitchCase="ComponentType.Carousel" [data]="item" />
     </ng-container>
   </ng-container>

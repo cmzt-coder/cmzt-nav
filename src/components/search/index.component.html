@@ -4,7 +4,9 @@
 >
   <img
     *ngIf="showLogo && logoImage"
+    alt="CMZT"
     class="pointer-events-none mb-4 select-none"
+    [class.mobile-hide-logo]="hideLogoOnMobile"
     [src]="logoImage"
     [ngStyle]="{ maxHeight: search.height + 'px' }"
   />
@@ -61,10 +63,14 @@
     </ng-template>
 
     <ng-template #suffixIcon>
-      <i
-        class="search-icon iconfont iconsousuo dark-text"
+      <button
+        type="button"
+        class="search-icon dark-text"
+        aria-label="搜索"
         (click)="triggerSearch()"
-      ></i>
+      >
+        <cmzt-icon name="search" />
+      </button>
     </ng-template>
     <ng-template #addOnBeforeTemplate>
       <nz-select
@@ -103,11 +109,6 @@
         <nz-option
           [nzLabel]="$t('_quick')"
           [nzValue]="SearchType.Quick"
-        ></nz-option>
-        <nz-option
-          *ngIf="isLogin"
-          nzLabel="ID"
-          [nzValue]="SearchType.Id"
         ></nz-option>
       </nz-select>
     </ng-template>

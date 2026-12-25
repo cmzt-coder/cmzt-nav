@@ -2,6 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import {
   Component,
   ViewChild,
@@ -22,14 +23,14 @@ import { NoDataComponent } from 'src/components/no-data/no-data.component'
 import { FooterComponent } from 'src/components/footer/footer.component'
 import { FixbarComponent } from 'src/components/fixbar/index.component'
 import { SideImagesComponent } from 'src/components/side-images/index.component'
-import { queryString, scrollIntoViewLeft } from 'src/utils'
+import { scrollIntoViewLeft } from 'src/utils'
 import { SidebarComponent } from 'src/components/sidebar/index.component'
 import type { INavThreeProp, INavProps } from 'src/types'
-import event from 'src/utils/mitt'
 
 @Component({
   standalone: true,
   imports: [
+    CmztIconComponent,
     CommonModule,
     ComponentGroupComponent,
     WebMoreMenuComponent,
@@ -84,13 +85,6 @@ export default class SideComponent {
 
   ngOnDestroy() {
     this.commonService.setOverIndex()
-  }
-
-  openCreateWebModal() {
-    const { id } = queryString()
-    event.emit('CREATE_WEB', {
-      parentId: Number.parseInt(id as string),
-    })
   }
 
   handleClickTop(e: any, data: INavProps) {

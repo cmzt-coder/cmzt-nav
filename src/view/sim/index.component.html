@@ -47,7 +47,7 @@
       class="over-item dark-text"
       (click)="handleClickTop($event, item)"
     >
-      {{ item.title }}
+      <cmzt-icon [category]="item.id" class="cmzt-category" /> {{ item.title }}
     </span>
     <!-- More -->
     <app-web-more-menu

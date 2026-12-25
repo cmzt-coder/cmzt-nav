@@ -2,6 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import {
   Component,
   ViewChild,
@@ -30,6 +31,7 @@ import { SidebarComponent } from 'src/components/sidebar/index.component'
 @Component({
   standalone: true,
   imports: [
+    CmztIconComponent,
     CommonModule,
     ToolbarTitleWebComponent,
     ComponentGroupComponent,

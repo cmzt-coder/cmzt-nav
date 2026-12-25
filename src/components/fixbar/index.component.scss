@@ -36,6 +36,10 @@
   .wrapper {
     width: 40px;
     height: 40px;
+    @media (max-width: 768px) {
+      width: 44px;
+      height: 44px;
+    }
     margin-top: 10px;
     transition: 0.1s linear;
     display: flex;
@@ -73,16 +77,8 @@
     color: #999;
   }
 
-  .arrow {
-    transform: rotate(180deg);
-    cursor: pointer;
-    font-weight: bold;
-  }
-
-  .collapse-icon {
-    transform: rotate(-270deg);
-    &.active {
-      transform: rotate(-360deg);
-    }
-  }
 }
+
+.fixbar .wrapper { color: #50564f; font-size: 20px; border: 0; padding: 0; }
+.fixbar .wrapper i { color: inherit; line-height: 1; }
+:host-context(.dark-container) .wrapper { color: #d4d7cf; }

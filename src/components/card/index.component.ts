@@ -2,37 +2,31 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component, Input, ViewChild, ElementRef } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { CommonModule } from '@angular/common'
-import { isLogin, getPermissions } from 'src/utils/user'
-import { copyText, getTextContent, randomColor, randomInt } from 'src/utils'
+import { copyText, randomColor, randomInt } from 'src/utils'
 import { parseHtmlWithContent, parseLoadingWithContent } from 'src/utils/utils'
-import { setNavs } from 'src/utils/web'
 import type { IWebProps, ICardType } from 'src/types'
-import { ActionType } from 'src/types'
 import { SearchType } from 'src/components/search/types'
 import { $t, isZhCN } from 'src/locale'
-import { settings, navs } from 'src/store'
+import { settings } from 'src/store'
 import { JumpService } from 'src/services/jump'
 import { NzRateModule } from 'ng-zorro-antd/rate'
 import { LogoComponent } from 'src/components/logo/logo.component'
 import { NzButtonModule } from 'ng-zorro-antd/button'
 import { TagListComponent } from 'src/components/tag-list/index.component'
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip'
-import { NzIconModule } from 'ng-zorro-antd/icon'
-import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm'
 import { SafeHtmlPipe } from 'src/pipe/safeHtml.pipe'
-import { saveUserCollect } from 'src/api'
-import { NzMessageService } from 'ng-zorro-antd/message'
 import { CommonService } from 'src/services/common'
 import { CODE_SYMBOL } from 'src/constants/symbol'
 import { BreadcrumbComponent } from 'src/components/breadcrumb/index.component'
-import event from 'src/utils/mitt'
 
 @Component({
   standalone: true,
   imports: [
+    CmztIconComponent,
     FormsModule,
     CommonModule,
     NzRateModule,
@@ -40,8 +34,6 @@ import event from 'src/utils/mitt'
     NzButtonModule,
     TagListComponent,
     NzTooltipModule,
-    NzIconModule,
-    NzPopconfirmModule,
     SafeHtmlPipe,
     BreadcrumbComponent,
   ],
@@ -57,8 +49,6 @@ export class CardComponent {
 
   readonly $t = $t
   readonly settings = settings()
-  readonly isLogin = isLogin
-  readonly permissions = getPermissions(settings())
   copyUrlDone = false
   copyPathDone = false
   description = ''
@@ -69,7 +59,6 @@ export class CardComponent {
   constructor(
     public commonService: CommonService,
     public readonly jumpService: JumpService,
-    private message: NzMessageService,
   ) {}
 
   ngOnInit() {
@@ -115,57 +104,6 @@ export class CardComponent {
   copyMouseout(): void {
     this.copyUrlDone = false
     this.copyPathDone = false
-  }
-
-  openEditWebMoal(): void {
-    event.emit('CREATE_WEB', {
-      detail: this.dataSource,
-    })
-  }
-
-  onRateChange(rate: number): void {
-    this.dataSource.rate = rate
-    setNavs(navs())
-  }
-
-  async confirmDel(): Promise<void> {
-    const params: IWebProps = {
-      ...(this.dataSource as IWebProps),
-      name: getTextContent(this.dataSource.name),
-      desc: getTextContent(this.dataSource.desc),
-    }
-    if (isLogin) {
-      event.emit('DELETE_MODAL', {
-        ids: [params.id],
-        data: params,
-      })
-    } else {
-      event.emit('MODAL', {
-        nzTitle: $t('_confirmDel'),
-        nzContent: `ID: ${params.id}`,
-        nzWidth: 350,
-        nzOkType: 'primary',
-        nzOkDanger: true,
-        nzOkText: $t('_del'),
-        nzOnOk: async () => {
-          await saveUserCollect({
-            data: {
-              ...params,
-              extra: {
-                type: ActionType.Delete,
-              },
-            },
-          })
-          this.message.success($t('_waitHandle'))
-        },
-      })
-    }
-  }
-
-  openMoveWebModal(): void {
-    event.emit('MOVE_WEB', {
-      data: [this.dataSource],
-    })
   }
 
   get getRate(): string {

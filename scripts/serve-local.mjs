@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 
 const host = '127.0.0.1'
-const port = Number(process.env.NAV3_PORT || 7002)
+const port = Number(process.env.NAV3_PORT || 7003)
 const root = resolve(process.cwd(), 'dist', 'browser')
 const indexPath = join(root, 'index.html')
 
@@ -26,7 +26,7 @@ const mimeTypes = {
 }
 
 if (!existsSync(indexPath)) {
-  console.error('未找到 dist/browser/index.html，请先运行：pnpm run build')
+  console.error('未找到 dist/browser/index.html，请先运行：npm run build')
   process.exit(1)
 }
 

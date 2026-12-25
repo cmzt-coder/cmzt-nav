@@ -7,7 +7,6 @@ import { CommonModule } from '@angular/common'
 import { settings } from 'src/store'
 import { compilerTemplate } from 'src/utils/utils'
 import { SafeHtmlPipe } from 'src/pipe/safeHtml.pipe'
-import event from 'src/utils/mitt'
 
 @Component({
   standalone: true,
@@ -29,23 +28,5 @@ export class FooterComponent {
     this.footerContent = compilerTemplate(
       this.content || settings().footerContent,
     )
-  }
-
-  ngOnDestroy() {
-    const applyWebEls = document.querySelectorAll('#app-footer .applyweb')
-    applyWebEls.forEach((el) => {
-      el.removeEventListener('click', this.handleApplyWeb)
-    })
-  }
-
-  handleApplyWeb() {
-    event.emit('CREATE_WEB', {})
-  }
-
-  ngAfterViewInit() {
-    const applyWebEls = document.querySelectorAll('#app-footer .applyweb')
-    applyWebEls.forEach((el) => {
-      el.addEventListener('click', this.handleApplyWeb)
-    })
   }
 }

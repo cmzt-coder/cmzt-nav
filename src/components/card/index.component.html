@@ -12,19 +12,6 @@
 <ng-template #other>
   <ng-container [ngSwitch]="cardStyle">
     <div class="card-parent">
-      <span
-        nz-icon
-        nzType="stop"
-        nzTheme="outline"
-        class="stop-icon"
-        title="疑似异常"
-        *ngIf="isLogin && dataSource.ok === false"
-      ></span>
-      <i
-        class="quote iconfont iconyinru text-neutral-400"
-        *ngIf="isLogin && dataSource.rId"
-      ></i>
-
       <div
         class="card-container standard dark-border-color dark-bg-gary"
         *ngSwitchCase="'standard'"
@@ -38,10 +25,9 @@
 
         <div class="rate" *ngIf="settings.showRate">
           <nz-rate
-            [ngModel]="dataSource.rate"
-            [nzDisabled]="!isLogin"
+            [ngModel]="dataSource.rate || 0"
+            nzDisabled
             nzAllowHalf
-            (ngModelChange)="onRateChange($event)"
           >
           </nz-rate>
         </div>
@@ -69,56 +55,30 @@
         </div>
 
         <div class="actionbar dark-border-color">
-          <div
-            class="action-item dark-border-color"
+          <button
+            type="button"
+            class="action-item dark-border-color dark-white-700"
             nz-tooltip
+            [attr.aria-label]="$t('_copyUrl')"
             [nzTooltipTitle]="copyUrlDone ? $t('_copySuccess') : $t('_copyUrl')"
-            nz-icon
-            [nzType]="copyUrlDone ? 'check' : 'copy'"
-            nzTheme="outline"
             (click)="copyUrl(2)"
             (mouseout)="copyMouseout()"
-          ></div>
-          <div
-            class="action-item dark-border-color"
+          >
+            <cmzt-icon [name]="copyUrlDone ? 'check' : 'copy'" />
+          </button>
+          <button
+            type="button"
+            class="action-item dark-border-color dark-white-700"
             nz-tooltip
+            [attr.aria-label]="$t('_shareWeb')"
             [nzTooltipTitle]="
               copyPathDone ? $t('_copySuccess') : $t('_shareWeb')
             "
-            nz-icon
-            [nzType]="copyPathDone ? 'check' : 'share-alt'"
-            nzTheme="outline"
             (click)="copyUrl(1)"
             (mouseout)="copyMouseout()"
-          ></div>
-          <div
-            class="action-item dark-border-color"
-            *ngIf="isLogin || permissions.edit"
-            nz-tooltip
-            [nzTooltipTitle]="$t('_edit')"
-            nz-icon
-            nzType="edit"
-            nzTheme="outline"
-            (click)="openEditWebMoal()"
-          ></div>
-          <div
-            class="action-item dark-border-color"
-            *ngIf="isLogin"
-            nz-tooltip
-            [nzTooltipTitle]="$t('_move')"
-            nz-icon
-            nzType="swap"
-            nzTheme="outline"
-            (click)="openMoveWebModal()"
-          ></div>
-          <div
-            class="action-item dark-border-color"
-            *ngIf="isLogin || permissions.del"
-            (click)="confirmDel()"
-            nz-icon
-            nzType="delete"
-            nzTheme="outline"
-          ></div>
+          >
+            <cmzt-icon [name]="copyPathDone ? 'check' : 'copy-link'" />
+          </button>
         </div>
       </div>
 
@@ -225,17 +185,8 @@
                 [innerHTML]="dataSource.desc"
               ></div>
               <tag-list
-                *ngIf="
-                  dataSource.tags?.length ||
-                  isLogin ||
-                  permissions.edit ||
-                  permissions.del
-                "
+                *ngIf="dataSource.tags?.length"
                 [data]="dataSource.tags"
-                [action]="true"
-                (onDelete)="confirmDel()"
-                (onEdit)="openEditWebMoal()"
-                (onMove)="openMoveWebModal()"
               />
             </div>
           </div>
@@ -268,16 +219,7 @@
           <tag-list
             class="poster-tag"
             [data]="dataSource.tags"
-            *ngIf="
-              dataSource.tags?.length ||
-              isLogin ||
-              permissions.edit ||
-              permissions.del
-            "
-            [action]="true"
-            (onDelete)="confirmDel()"
-            (onEdit)="openEditWebMoal()"
-            (onMove)="openMoveWebModal()"
+            *ngIf="dataSource.tags?.length"
           />
         </div>
 
@@ -308,16 +250,7 @@
           {{ dataSource.__desc__ || dataSource.desc }}
           <tag-list
             [data]="dataSource.tags"
-            *ngIf="
-              dataSource.tags?.length ||
-              isLogin ||
-              permissions.edit ||
-              permissions.del
-            "
-            [action]="true"
-            (onDelete)="confirmDel()"
-            (onEdit)="openEditWebMoal()"
-            (onMove)="openMoveWebModal()"
+            *ngIf="dataSource.tags?.length"
           />
         </ng-template>
         <app-logo
@@ -378,16 +311,7 @@
           <tag-list
             class="mt-1"
             [data]="dataSource.tags"
-            *ngIf="
-              dataSource.tags?.length ||
-              isLogin ||
-              permissions.edit ||
-              permissions.del
-            "
-            [action]="true"
-            (onDelete)="confirmDel()"
-            (onEdit)="openEditWebMoal()"
-            (onMove)="openMoveWebModal()"
+            *ngIf="dataSource.tags?.length"
           />
         </div>
       </div>

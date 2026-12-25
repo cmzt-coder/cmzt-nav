@@ -2,6 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component, Input } from '@angular/core'
 import type { INavProps, INavTwoProp } from 'src/types'
 import { CommonModule } from '@angular/common'
@@ -11,8 +12,6 @@ import { navs } from 'src/store'
 import { settings } from 'src/store'
 import { STORAGE_KEY_MAP } from 'src/constants'
 import { isMobile, isDark } from 'src/utils'
-import { NzIconModule } from 'ng-zorro-antd/icon'
-import { LogoComponent } from 'src/components/logo/logo.component'
 import { NzLayoutModule } from 'ng-zorro-antd/layout'
 import event from 'src/utils/mitt'
 
@@ -29,13 +28,7 @@ function getDefaultCollapsed(): boolean {
 
 @Component({
   standalone: true,
-  imports: [
-    CommonModule,
-    NzIconModule,
-    LogoComponent,
-    NzMenuModule,
-    NzLayoutModule,
-  ],
+  imports: [CmztIconComponent, CommonModule, NzMenuModule, NzLayoutModule],
   selector: 'app-sidebar',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
@@ -56,14 +49,6 @@ export class SidebarComponent {
     event.on('EVENT_DARK', (isDark: unknown) => {
       this.isDark = isDark as boolean
     })
-  }
-
-  get logoImage() {
-    return this.isDark
-      ? this.commonService.settings().darkLogo ||
-          this.commonService.settings().logo
-      : this.commonService.settings().logo ||
-          this.commonService.settings().darkLogo
   }
 
   openMenu(item: INavProps) {

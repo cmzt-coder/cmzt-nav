@@ -2,6 +2,7 @@
 
 # Compiled output
 /dist
+/dist-pages
 /tmp
 /out-tsc
 /bazel-out
@@ -39,13 +40,9 @@ Thumbs.db
 
 # build output
 src/index.html
-nav.config.json
-_upload
+/src/generated/
+/.local/
 test.md
-data/collect.json
-data/serverdb.json
-data/news.json
-data/backup.json
 /.dockerignore
 /Dockerfile
 .next

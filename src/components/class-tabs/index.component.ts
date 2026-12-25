@@ -42,10 +42,10 @@ export class ClassTabsComponent {
     if (changes['data']) {
       const { currentValue = [], previousValue = [] } = changes['data']
       const currentIds = currentValue
-        .map((item: any) => item.rId || item.id)
+        .map((item: any) => item.id)
         .join(',')
       const previousIds = previousValue
-        .map((item: any) => item.rId || item.id)
+        .map((item: any) => item.id)
         .join(',')
       if (currentIds === previousIds) return
       const { id } = queryString(false)

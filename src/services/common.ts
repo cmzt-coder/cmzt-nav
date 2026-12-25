@@ -12,19 +12,14 @@ import {
   getOverIndex,
   getClassById,
 } from 'src/utils'
-import { setNavs, toggleCollapseAll } from 'src/utils/web'
 import type { INavThreeProp } from 'src/types'
-import { isLogin, getPermissions } from 'src/utils/user'
-import { isSelfDevelop } from 'src/utils/utils'
 import event from 'src/utils/mitt'
 
 @Injectable({
   providedIn: 'root',
 })
 export class CommonService {
-  readonly isLogin = isLogin
   readonly settings = settings
-  readonly permissions = getPermissions(settings())
   readonly title = computed(() => settings().title.trim().split(/\s/)[0])
   readonly navs = navs
   currentList: INavThreeProp[] = []
@@ -54,24 +49,12 @@ export class CommonService {
       }
     }
 
-    const init = () => {
-      this.activatedRoute.queryParams.subscribe(() => {
-        this.sliceMax = 0
-        getData()
-        setTimeout(() => {
-          this.sliceMax = Number.MAX_SAFE_INTEGER
-        }, 100)
-      })
-    }
-    if (window.__FINISHED__) {
-      init()
-    } else {
-      event.on('WEB_FINISH', () => {
-        init()
-      })
-    }
-    event.on('WEB_REFRESH', () => {
+    this.activatedRoute.queryParams.subscribe(() => {
+      this.sliceMax = 0
       getData()
+      setTimeout(() => {
+        this.sliceMax = Number.MAX_SAFE_INTEGER
+      }, 100)
     })
   }
 
@@ -88,7 +71,12 @@ export class CommonService {
 
   onCollapseAll = (e?: Event) => {
     e?.stopPropagation()
-    toggleCollapseAll(this.navs())
+    const group = this.navs()[this.oneIndex]?.nav[this.twoIndex]
+    if (!group) return
+    group.collapsed = !group.collapsed
+    for (const item of group.nav) {
+      item.collapsed = group.collapsed
+    }
   }
 
   trackByItem(a: any, item: any) {
@@ -109,9 +97,6 @@ export class CommonService {
 
   onCollapse = (item: INavThreeProp) => {
     item.collapsed = !item.collapsed
-    if (!isSelfDevelop) {
-      setNavs(this.navs())
-    }
   }
 
   getOverIndex(selector: string) {

@@ -12,10 +12,9 @@ import {
 } from '../types'
 import { STORAGE_KEY_MAP } from 'src/constants'
 import { CODE_SYMBOL } from 'src/constants/symbol'
-import { isLogin } from './user'
 import { SearchType } from 'src/components/search/types'
 import { navs, search, settings, tagMap } from 'src/store'
-import { $t } from 'src/locale'
+import { $t, getWeekdays } from 'src/locale'
 import event from 'src/utils/mitt'
 
 export function randomInt(max: number) {
@@ -402,8 +401,7 @@ export function matchCurrentList(): INavThreeProp[] {
   try {
     if (
       navsData[oneIndex] &&
-      navsData[oneIndex]?.nav?.length > 0 &&
-      (isLogin || !navsData[oneIndex].nav[twoIndex].ownVisible)
+      navsData[oneIndex]?.nav?.length > 0
     ) {
       data = navsData[oneIndex].nav[twoIndex].nav
     } else {
@@ -458,7 +456,7 @@ export function getDayOfYear() {
 }
 
 export function getDateTime() {
-  const weeks = $t('_weeks')
+  const weeks = getWeekdays()
   const now = new Date()
   const year = now.getFullYear()
   const hours = addZero(now.getHours())

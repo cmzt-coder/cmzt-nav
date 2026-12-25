@@ -1,6 +1,7 @@
 // 开源项目，未经作者同意，不得以抄袭/复制代码/修改源代码版权信息。
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component, Input, ViewChild, ElementRef } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
@@ -20,12 +21,12 @@ import { NzInputModule } from 'ng-zorro-antd/input'
 import { NzPopoverModule } from 'ng-zorro-antd/popover'
 import { NzSelectModule } from 'ng-zorro-antd/select'
 import { LogoComponent } from 'src/components/logo/logo.component'
-import { isLogin } from 'src/utils/user'
 import event from 'src/utils/mitt'
 
 @Component({
   standalone: true,
   imports: [
+    CmztIconComponent,
     FormsModule,
     CommonModule,
     NzInputModule,
@@ -41,9 +42,9 @@ export class SearchComponent {
   @ViewChild('input', { static: false }) input!: ElementRef
   @Input() size: 'small' | 'default' | 'large' = 'large'
   @Input() showLogo = true
+  @Input() hideLogoOnMobile = false
 
   readonly $t = $t
-  readonly isLogin = isLogin
   readonly SearchType = SearchType
   readonly searchEngineList: ISearchItemProps[] = search().list.filter(
     (item) => !item.blocked,
@@ -64,7 +65,7 @@ export class SearchComponent {
         this.inputFocus()
       }
     })
-    if (!this.isLogin && this.searchTypeValue === SearchType.Id) {
+    if (this.searchTypeValue === SearchType.Id) {
       this.searchTypeValue = SearchType.All
     }
     event.on('EVENT_DARK', (isDark: unknown) => {

@@ -23,7 +23,6 @@ import {
 import { provideAnimations } from '@angular/platform-browser/animations'
 import { NZ_I18N } from 'ng-zorro-antd/i18n'
 import { zh_CN } from 'ng-zorro-antd/i18n'
-import config from '../../nav.config.json'
 import { provideServiceWorker } from '@angular/service-worker'
 import { isMobile } from 'src/utils'
 import { unregisterServiceWorkers } from 'src/utils/sw'
@@ -47,7 +46,6 @@ const icons: IconDefinition[] = [
 ]
 
 const isPhone = isMobile()
-const isHashMode = window.__HASH_MODE__ ?? config.hashMode
 const pwaEnable =
   window.__PWA_ENABLE__ && location.protocol === 'https:' ? isPhone : false
 
@@ -59,9 +57,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideNzIcons(icons),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    isHashMode
-      ? provideRouter(routes, withHashLocation())
-      : provideRouter(routes),
+    provideRouter(routes, withHashLocation()),
     provideAnimations(),
     { provide: NZ_I18N, useValue: zh_CN },
     provideServiceWorker('ngsw-worker.js', {

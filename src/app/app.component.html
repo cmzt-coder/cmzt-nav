@@ -1,9 +1,3 @@
-<div class="fetchIng flex-center" *ngIf="fetchIng; else done">
-  <nz-spin nzSimple [nzSize]="'large'"></nz-spin>
+<div id="xiejiahe">
+  <router-outlet />
 </div>
-
-<ng-template #done>
-  <div id="xiejiahe">
-    <router-outlet></router-outlet>
-  </div>
-</ng-template>

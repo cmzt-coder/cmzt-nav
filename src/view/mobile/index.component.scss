@@ -1,7 +1,7 @@
 $bg-color: #fbfbfb;
 
 .app-page {
-  padding: 45px 0 0 0;
+  padding: 49px 0 0 0;
   min-height: 100vh;
   background: #f6f6f6;
   overflow: hidden;
@@ -22,12 +22,10 @@ $bg-color: #fbfbfb;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 5px 0;
-      .logo {
-        display: inline-block;
-        width: 40px;
-        height: 40px;
-        pointer-events: none;
+      min-height: 48px;
+      padding-inline: 60px;
+      .header-brand {
+        width: 100%;
       }
     }
 
@@ -38,29 +36,13 @@ $bg-color: #fbfbfb;
       transform: translateY(-50%);
       cursor: pointer;
 
-      i {
-        display: block;
-        margin-top: 6px;
-        height: 2px;
-        width: 25px;
-        background: #999;
-        transform-origin: right center;
-        transition: 0.1s linear;
-      }
-
-      &.active {
-        i:nth-child(1) {
-          transform: rotate(-45deg);
-        }
-
-        i:nth-child(2) {
-          opacity: 0;
-        }
-
-        i:nth-child(3) {
-          transform: translateY(2px) rotate(45deg);
-        }
-      }
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: #595d56;
+      border: 0;
+      background: transparent;
     }
 
     .nav-open {
@@ -75,11 +57,16 @@ $bg-color: #fbfbfb;
     }
 
     .nav-title {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       width: 50%;
+      min-height: 44px;
       font-size: 16px;
       padding: 8px 0;
       color: #666;
+      border: 0;
+      background: transparent;
       cursor: pointer;
       &:hover {
         background: rgba(0, 0, 0, 0.05);
@@ -126,3 +113,6 @@ $bg-color: #fbfbfb;
     }
   }
 }
+
+:host-context(.dark-container) .header :is(.open, .nav-title) { color: #dadcd5; }
+:host-context(.dark-container) .nav-open { background: #202322; }

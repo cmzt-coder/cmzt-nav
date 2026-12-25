@@ -17,37 +17,7 @@ export enum ComponentType {
   Countdown = 5,
   HTML = 6,
   Holiday = 7,
-  News = 8,
   Carousel = 9,
-}
-
-export enum ActionType {
-  Create = 1,
-  Edit = 2,
-  Delete = 3,
-}
-
-export enum NewsType {
-  Weibo = 1,
-  V2ex = 2,
-  Douyin = 3,
-  Bilibili = 4,
-  Juejin = 5,
-  Baidu = 6,
-  GitHub = 7,
-  Pojie52 = 8,
-  Xiaohongshu = 9,
-  Toutiao = 10,
-  Douban = 11,
-  HackerNews = 12,
-  Zhihu = 13,
-  ZhihuDaily = 14,
-}
-
-export interface INewsProps {
-  types: NewsType[]
-  count: number
-  bgColor: string
 }
 
 export interface ICalendarProps {
@@ -100,7 +70,6 @@ export interface IHolidayProps {
 
 export interface IComponentItemProps
   extends
-    Partial<Omit<INewsProps, 'bgColor'>>,
     Partial<ICalendarProps>,
     Partial<IOffWorkProps>,
     Partial<IImageProps>,
@@ -129,7 +98,6 @@ export type ICardType =
 
 type OverType = 'overflow' | 'ellipsis'
 
-type Spider = 'NO' | 'EMPTY' | 'ALWAYS'
 
 export interface ITagPropValues {
   id: number
@@ -169,7 +137,6 @@ export interface IWebProps {
   breadcrumb?: string[]
   tags?: IWebTag[]
   img?: string
-  rId?: number
   __name__?: string // 搜索原name值
   __desc__?: string
   rate?: number // 0-5
@@ -177,19 +144,16 @@ export interface IWebProps {
   topTypes?: number[]
   index?: number | string // sort
   ownVisible?: boolean
-  ok?: boolean
   [key: string]: any
 }
 
 export interface INavThreeProp extends BaseNavItem {
   nav: IWebProps[]
-  rId?: number
   [key: string]: any
 }
 
 export interface INavTwoProp extends BaseNavItem {
   nav: INavThreeProp[]
-  rId?: number
   [key: string]: any
 }
 
@@ -219,17 +183,9 @@ export interface ImageProps {
   src: string
 }
 
-export interface IClassProps {
-  id: number
-  title: string
-  icon: string
-  ownVisible?: boolean
-}
-
 export interface ISettings {
   favicon: string
   language: 'zh-CN' | 'en'
-  loading: string
   title: string
   description: string
   keywords: string
@@ -237,16 +193,8 @@ export interface ISettings {
   openSEO: boolean
   appTheme: ThemeType | 'Current'
   footerContent: string
-  headerContent: string
-  showGithub: boolean
   showLanguage: boolean
-  showCopy?: boolean
-  showShare?: boolean
   showThemeToggle: boolean
-  actionUrl: string | null
-  checkUrl: boolean
-  errorUrlCount?: number
-  createWebKey: string
   logo: string
   darkLogo: string
 
@@ -292,31 +240,16 @@ export interface ISettings {
   superDocTitle: string
 
   showRate: boolean
-  userActions: ActionType[]
-  email: string
 
-  spiderIcon: Spider
-  spiderDescription: Spider
-  spiderTitle: Spider
-  spiderImg: Spider
-  spiderQty: number
-  spiderTimeout: number
 
   loadingCode: string
   openSearch: boolean
-  gitHubCDN: string
   components: IComponentItemProps[]
 
   runtime: number
 
   pwaEnable: boolean
-  pwaName: string
   pwaIcon: string
 
   [key: string]: any
-}
-
-export type InternalProps = {
-  loginViewCount: number
-  userViewCount: number
 }

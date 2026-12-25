@@ -5,7 +5,6 @@
 import { Injectable } from '@angular/core'
 import { Router } from '@angular/router'
 import { CODE_SYMBOL, SELF_SYMBOL, ROUTER_SYMBOL } from 'src/constants/symbol'
-import event from 'src/utils/mitt'
 
 @Injectable({
   providedIn: 'root',
@@ -24,11 +23,6 @@ export class JumpService {
 
     // Code
     if (firstSymbol === CODE_SYMBOL) {
-      return
-    }
-
-    if (url === '@apply') {
-      event.emit('CREATE_WEB')
       return
     }
 

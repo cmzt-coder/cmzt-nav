@@ -2,6 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component, Input, Output, EventEmitter } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import type { INavProps } from 'src/types'
@@ -9,7 +10,7 @@ import { NzDropDownModule } from 'ng-zorro-antd/dropdown'
 
 @Component({
   standalone: true,
-  imports: [CommonModule, NzDropDownModule],
+  imports: [CmztIconComponent, CommonModule, NzDropDownModule],
   selector: 'app-web-more-menu',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],

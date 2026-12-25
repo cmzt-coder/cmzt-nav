@@ -55,13 +55,17 @@
     position: absolute;
     right: 0;
     top: 0;
-    padding: 0 15px;
-    .collapseIcon {
-      display: block;
-      transform: rotate(-270deg);
-      &.active {
-        transform: rotate(-360deg);
-      }
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 100%;
+    color: inherit;
+    border: 0;
+    background: transparent;
+
+    @media (max-width: 768px) {
+      width: 44px;
+      min-height: 44px;
     }
   }
 
@@ -71,12 +75,13 @@
   }
   .mobile-collapse {
     position: absolute;
-    top: 50px;
-    right: -40px;
-    width: 40px;
-    height: 40px;
+    top: 0;
+    right: -44px;
+    width: 44px;
+    height: 44px;
     box-shadow: 2px 0 8px #00000026;
     background-color: #fff;
+    border: 0;
     border-radius: 0 4px 4px 0;
     justify-content: center;
     align-items: center;
@@ -87,29 +92,22 @@
   }
   .logo {
     z-index: 11;
+    display: grid;
+    place-items: center;
     width: 100%;
+    min-height: 70px;
+    border: 0;
     background-color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     cursor: pointer;
     user-select: none;
-    text-align: center;
-    line-height: 70px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
     img {
-      max-height: 50px;
+      width: auto;
+      height: 28px;
     }
-    .logo-img {
-      width: 50px;
-      height: 50px;
-      pointer-events: none;
-    }
-    .web-title {
-      font-weight: bold;
-      font-size: 20px;
-      margin-left: 8px;
-      vertical-align: middle;
+    .logo-symbol {
+      width: 24px;
+      height: 24px;
     }
   }
   .sider {
@@ -126,4 +124,24 @@
     display: inline-flex;
     align-items: center;
   }
+}
+
+:host ::ng-deep .sider {
+  .ant-menu-item-selected {
+    background: color-mix(in srgb, var(--cmzt-accent) 13%, transparent);
+
+    &::after { border-color: var(--cmzt-accent); }
+  }
+}
+
+:host-context(.dark-container) ::ng-deep .sider {
+  color: #c9d1d9;
+  border-color: #30363d;
+
+  .ant-menu-sub,
+  .ant-menu-submenu-title,
+  .ant-menu-submenu-arrow,
+  .ant-menu-item { color: inherit; }
+
+  .ant-menu-sub { background: #12171e; }
 }

@@ -2,6 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { CommonService } from 'src/services/common'
@@ -14,6 +15,7 @@ import { FixbarComponent } from 'src/components/fixbar/index.component'
 @Component({
   standalone: true,
   imports: [
+    CmztIconComponent,
     CommonModule,
     SearchComponent,
     CardComponent,

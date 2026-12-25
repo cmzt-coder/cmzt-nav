@@ -20,15 +20,14 @@ jobs:
           version: 10
       - name: Install
         run: |
-          pnpm install
-      # dist/404.html: gh-pages history mode
+          pnpm install --frozen-lockfile
       - name: Build
         run: |
           npm run build-gh-pages
-          cp dist/browser/index.html dist/browser/404.html
+          cp dist-pages/browser/index.html dist-pages/browser/404.html
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
-          folder: dist/browser
+          folder: dist-pages/browser

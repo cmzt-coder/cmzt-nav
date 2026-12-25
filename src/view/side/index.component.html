@@ -7,13 +7,16 @@
   <app-sidebar />
 
   <div class="inner-layout dark-bg">
+    <header class="mobile-brand cmzt-brand-slot dark-bg-gary">
+      <span role="img" aria-label="CMZT" class="cmzt-header-brand"></span>
+    </header>
     <app-swiper
       *ngIf="commonService.settings().sideThemeImages.length > 0"
       [images]="commonService.settings().sideThemeImages"
       [autoplay]="commonService.settings().sideThemeAutoplay"
       [height]="commonService.settings().sideThemeHeight"
     />
-    <app-search />
+    <app-search [hideLogoOnMobile]="true" />
     <component-group />
     <div class="px-2.5">
       <app-web-list

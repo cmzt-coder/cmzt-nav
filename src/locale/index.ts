@@ -15,19 +15,16 @@ export function getLocale(): string {
 
 const l = getLocale()
 
-export function $t(s: string, map?: Record<string, any>): string {
-  function replaceStr(s: string, map?: Record<string, any>) {
-    if (map) {
-      for (const k in map) {
-        s = s.replaceAll(`{${k}}`, map[k])
-      }
-    }
-    return s
+export function $t(key: Exclude<keyof typeof zh_CN, '_weeks'>, map?: Record<string, string | number>): string {
+  let message = l === 'zh-CN' ? o.cn[key] : o.en[key]
+  for (const [name, value] of Object.entries(map ?? {})) {
+    message = message.replaceAll(`{${name}}`, String(value))
   }
-  if (l === 'zh-CN') {
-    return replaceStr(o.cn[s], map)
-  }
-  return replaceStr(o.en[s] ?? o.cn[s], map)
+  return message
+}
+
+export function getWeekdays(): string[] {
+  return l === 'zh-CN' ? o.cn._weeks : o.en._weeks
 }
 
 export function isZhCN(): boolean {

@@ -68,3 +68,22 @@
     }
   }
 }
+
+.search-icon {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 4px;
+  background: transparent;
+}
+
+.input-wrapper:has(:focus-visible) {
+  outline: 2px solid var(--cmzt-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .mobile-hide-logo { display: none; }
+
+  .search-icon { min-width: 44px; min-height: 44px; }
+}

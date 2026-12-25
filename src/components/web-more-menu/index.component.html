@@ -1,10 +1,13 @@
-<span
-  class="more-btn dark-white iconfont icongengduo"
+<button
+  type="button"
+  class="more-btn dark-white"
   nz-dropdown
   [nzDropdownMenu]="menu"
   nzPlacement="bottomRight"
-  style="color: #08c"
-></span>
+  aria-label="更多分类"
+>
+  <cmzt-icon name="more" />
+</button>
 <nz-dropdown-menu #menu="nzDropdownMenu">
   <ul nz-menu>
     <li
@@ -16,7 +19,7 @@
       [class.dark-text-active]="page === index + i"
       class="navpopover over-item dark-text dark-hover"
     >
-      {{ item.title }}
+      <cmzt-icon [category]="item.id" class="cmzt-category" /> {{ item.title }}
     </li>
   </ul>
 </nz-dropdown-menu>

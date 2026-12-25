@@ -15,10 +15,7 @@ import { en_US, NzI18nService, zh_CN } from 'ng-zorro-antd/i18n'
 import { getLocale } from 'src/locale'
 import { settings } from 'src/store'
 import { NzMessageService } from 'ng-zorro-antd/message'
-import { NzNotificationService } from 'ng-zorro-antd/notification'
-import { NzSpinModule } from 'ng-zorro-antd/spin'
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal'
-import { getNavs } from 'src/utils/web'
 import { $t } from 'src/locale'
 import event from 'src/utils/mitt'
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker'
@@ -27,24 +24,20 @@ import { filter } from 'rxjs/operators'
 @Component({
   standalone: true,
   imports: [
-    NzSpinModule,
     RouterOutlet,
     CommonModule,
     NzModalModule,
   ],
   selector: 'app-xiejiahe',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  fetchIng = true
 
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private i18n: NzI18nService,
     private message: NzMessageService,
-    private notification: NzNotificationService,
     private modal: NzModalService,
     private swUpdate: SwUpdate,
   ) {
@@ -91,39 +84,19 @@ export class AppComponent {
       this.message[props.type](props.content)
     })
 
-    event.on('NOTIFICATION', (props: any) => {
-      this.notification.create(
-        props.type,
-        props.title,
-        props.content,
-        props.config,
-      )
-    })
-
-    event.on('MODAL', (config: any) => {
-      this.modal.create({ ...config })
-    })
   }
 
   private updateDocumentTitle() {
     const url = this.router.url.split('?')[0].slice(1)
     const theme = (url === '' ? settings().theme : url).toLowerCase()
     const title = settings()[`${theme}DocTitle`]
-    document.title = title || window.__TITLE__ || settings().title
+    document.title = title || settings().title
   }
 
   ngOnInit() {
     this.goRoute()
     this.activatedRoute.queryParams.subscribe(setLocation)
     this.setLocale()
-    this.loadNavs()
-  }
-
-  private loadNavs() {
-    // 本地只读版本只加载静态快照，不请求或写回任何远端仓库。
-    getNavs().finally(() => {
-      this.fetchIng = false
-    })
   }
 
   private setLocale() {

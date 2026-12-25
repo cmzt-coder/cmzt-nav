@@ -2,21 +2,17 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component, Output, EventEmitter, Input } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { isDark as isDarkFn } from 'src/utils'
-import { NzModalService } from 'ng-zorro-antd/modal'
-import { NzMessageService } from 'ng-zorro-antd/message'
-import { isLogin } from 'src/utils/user'
-import { updateFileContent } from 'src/api'
-import { navs, settings } from 'src/store'
-import { DB_PATH, STORAGE_KEY_MAP } from 'src/constants'
+import { settings } from 'src/store'
+import { STORAGE_KEY_MAP } from 'src/constants'
 import { Router } from '@angular/router'
 import { $t, getLocale } from 'src/locale'
-import { addDark, removeDark, isSelfDevelop } from 'src/utils/utils'
+import { addDark, removeDark } from 'src/utils/utils'
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown'
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip'
-import { cleanWebAttrs } from 'src/utils/pureUtils'
 import mitt from 'src/utils/mitt'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
@@ -24,11 +20,10 @@ import { unregisterServiceWorkers, isPwaMode } from 'src/utils/sw'
 
 @Component({
   standalone: true,
-  imports: [CommonModule, NzDropDownModule, NzTooltipModule],
+  imports: [CmztIconComponent, CommonModule, NzDropDownModule, NzTooltipModule],
   selector: 'app-fixbar',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
-  providers: [NzModalService, NzMessageService],
 })
 export class FixbarComponent {
   @Input() showTop: boolean = true
@@ -40,14 +35,11 @@ export class FixbarComponent {
   readonly $t = $t
   readonly settings = settings()
   readonly language = getLocale()
-  readonly isLogin = isLogin
   private scrollSubscription: Subscription | null = null
-  readonly isSelfDevelop = isSelfDevelop
   readonly isPwaMode = isPwaMode() && window.__PWA_ENABLE__
   isDark: boolean = isDarkFn()
   isShowFace = true
   isShowTop = false
-  entering = false
   checking = false
   open = localStorage.getItem(STORAGE_KEY_MAP.FIXBAR_OPEN) === 'true'
   themeList = [
@@ -78,8 +70,6 @@ export class FixbarComponent {
   ]
 
   constructor(
-    private message: NzMessageService,
-    private modal: NzModalService,
     private router: Router,
   ) {
     if (this.isDark) {
@@ -111,15 +101,9 @@ export class FixbarComponent {
         return t.url !== url
       })
 
-    if (!isLogin) {
-      const isShowFace =
-        [this.settings.showLanguage, this.settings.showThemeToggle].filter(
-          Boolean,
-        ).length === 0
-      if (isShowFace) {
-        this.open = true
-        this.isShowFace = false
-      }
+    if (!this.settings.showLanguage && !this.settings.showThemeToggle) {
+      this.open = true
+      this.isShowFace = false
     }
   }
 
@@ -190,11 +174,6 @@ export class FixbarComponent {
     }
   }
 
-  goSystemPage() {
-    this.entering = true
-    this.router.navigate(['system'])
-  }
-
   handleOpen() {
     if (!this.isShowFace) {
       return
@@ -218,22 +197,6 @@ export class FixbarComponent {
       .catch(() => {
         this.checking = false
       })
-  }
-
-  handleSync() {
-    this.modal.info({
-      nzTitle: $t('_syncDataOut'),
-      nzOkText: $t('_confirmSync'),
-      nzContent: $t('_confirmSyncTip'),
-      nzOnOk: async () => {
-        await updateFileContent({
-          message: 'update db',
-          content: JSON.stringify(cleanWebAttrs(navs())),
-          path: DB_PATH,
-        })
-        this.message.success($t('_syncSuccessTip'))
-      },
-    })
   }
 
   toggleLocale() {

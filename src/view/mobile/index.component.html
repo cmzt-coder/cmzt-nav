@@ -1,16 +1,23 @@
 <section class="app-page select-none dark-bg">
   <header class="header dark-bg-gary dark-shadow">
     <div class="header-top dark-border-color">
-      <img [src]="commonService.settings().favicon" class="logo" alt="logo" />
-      <div class="open" [class.active]="open" (click)="handleToggleOpen()">
-        <i></i>
-        <i></i>
-        <i></i>
+      <div class="header-brand cmzt-brand-slot">
+        <span role="img" aria-label="CMZT" class="cmzt-header-brand"></span>
       </div>
+      <button
+        type="button"
+        class="open"
+        aria-label="分类菜单"
+        [attr.aria-expanded]="open"
+        (click)="handleToggleOpen()"
+      >
+        <cmzt-icon [name]="open ? 'close' : 'menu'" />
+      </button>
     </div>
 
     <nav class="nav-open" [class.active]="open">
-      <div
+      <button
+        type="button"
         *ngFor="
           let item of commonService.navs();
           let i = index;
@@ -18,14 +25,17 @@
         "
         (click)="handleCilckNav(item.id)"
         [class.active]="commonService.oneIndex === i"
+        [class.cmzt-current-category]="commonService.oneIndex === i"
+        [attr.aria-current]="commonService.oneIndex === i ? 'true' : null"
         class="nav-title"
       >
+        <cmzt-icon [category]="item.id" class="cmzt-category" />
         {{ item.title }}
-      </div>
+      </button>
     </nav>
   </header>
 
-  <app-search class="mt-2.5 flow-root" />
+  <app-search [showLogo]="false" class="mt-2.5 flow-root" />
 
   <div class="wrapper" *ngIf="commonService.navs()[commonService.oneIndex]">
     <nav

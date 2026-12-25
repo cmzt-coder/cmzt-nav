@@ -1,4 +1,13 @@
+.mobile-brand {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .mobile-brand {
+    display: grid;
+    padding-inline: 58px;
+  }
+
   .content {
     padding-right: 12px !important;
     padding-left: 10px !important;

@@ -2,6 +2,7 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
+import { CmztIconComponent } from 'src/components/cmzt-icon/index.component'
 import { Component, Input } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { settings, component } from 'src/store'
@@ -14,11 +15,9 @@ import { ImageComponent } from 'src/components/image/index.component'
 import { CountdownComponent } from 'src/components/countdown/index.component'
 import { HTMLComponent } from 'src/components/html/index.component'
 import { HolidayComponent } from 'src/components/holiday/index.component'
-import { NewsComponent } from 'src/components/news/index.component'
 import { CarouselComponent } from 'src/components/carousel/index.component'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
-import { NzIconModule } from 'ng-zorro-antd/icon'
 import event from 'src/utils/mitt'
 import { isMobile } from 'src/utils'
 import { STORAGE_KEY_MAP } from 'src/constants'
@@ -26,6 +25,7 @@ import { STORAGE_KEY_MAP } from 'src/constants'
 @Component({
   standalone: true,
   imports: [
+    CmztIconComponent,
     CommonModule,
     CalendarComponent,
     RuntimeComponent,
@@ -34,8 +34,6 @@ import { STORAGE_KEY_MAP } from 'src/constants'
     CountdownComponent,
     HTMLComponent,
     HolidayComponent,
-    NzIconModule,
-    NewsComponent,
     CarouselComponent,
   ],
   selector: 'component-group',

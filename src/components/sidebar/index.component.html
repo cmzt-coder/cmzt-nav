@@ -11,43 +11,36 @@
     (click)="toggleSidebar(false)"
   ></div>
 
-  <div class="mobile-collapse flex md:hidden" (click)="toggleSidebar()">
-    <nz-icon
+  <button
+    type="button"
+    aria-label="分类菜单"
+    [attr.aria-expanded]="openSidebar"
+    class="mobile-collapse flex md:hidden dark-bg-gary dark-white-700"
+    (click)="toggleSidebar()"
+  >
+    <cmzt-icon
+      name="double-right"
       *ngIf="!openSidebar"
-      nzType="double-right"
-      nzTheme="outline"
-      class="text-base !text-gray-500"
     />
-    <nz-icon
+    <cmzt-icon
+      name="double-left"
       *ngIf="openSidebar"
-      nzType="double-left"
-      nzTheme="outline"
-      class="text-base !text-gray-500"
     />
-  </div>
+  </button>
 
-  <div
+  <button
+    type="button"
     class="logo dark-bg dark-border-color2 pointer-events-none md:pointer-events-auto"
+    [attr.aria-label]="isCollapsed ? '展开侧栏' : '收起侧栏'"
+    [attr.aria-expanded]="!isCollapsed"
     (click)="handleCollapsed()"
   >
-    <ng-content *ngIf="logoImage; else noLogo">
-      <img
-        [src]="commonService.settings().favicon"
-        class="logo-img"
-        *ngIf="isCollapsed; else noCollased"
-      />
-      <ng-template #noCollased>
-        <img class="pointer-events-none" [src]="logoImage" />
-      </ng-template>
-    </ng-content>
-
-    <ng-template #noLogo>
-      <img [src]="commonService.settings().favicon" class="logo-img" />
-      <span class="web-title" *ngIf="!isCollapsed">{{
-        commonService.settings().sideTitle || commonService.title()
-      }}</span>
-    </ng-template>
-  </div>
+    <img
+      alt="CMZT"
+      [class.logo-symbol]="isCollapsed"
+      [src]="'brand/index/' + (isCollapsed ? 'symbol-' : 'horizontal-') + (isDark ? 'dark.svg' : 'light.svg')"
+    />
+  </button>
 
   <ul nz-menu nzMode="inline" class="sider dark-bg select-none auto-scrollbar">
     <li
@@ -62,20 +55,11 @@
       [nzOpen]="item.id === menuOpenId"
     >
       <ng-template #titleTpl>
-        <app-logo
-          *ngIf="item.icon"
-          [src]="item.icon"
-          class="mr-2.5 flex-center sideicon"
-          [size]="25"
-          [radius]="0"
-          [name]="item.title"
-        />
-        <span class="menu-title ellipsis">{{
-          isCollapsed && item.icon
-            ? ''
-            : isCollapsed && !item.icon
-              ? item.title
-              : item.title
+        <cmzt-icon [category]="item.id" class="cmzt-category sideicon"
+          [class.cmzt-current-category]="commonService.oneIndex === pageIdx" />
+        <span class="menu-title ellipsis" [class.sr-only]="isCollapsed"
+          [class.cmzt-current-category]="commonService.oneIndex === pageIdx">{{
+          item.title
         }}</span>
       </ng-template>
 
@@ -87,37 +71,29 @@
             let idIdx = index;
             trackBy: commonService.trackByItem
           "
+          [class.cmzt-current-category]="commonService.oneIndex === pageIdx && commonService.twoIndex === idIdx"
+          [attr.aria-current]="commonService.oneIndex === pageIdx && commonService.twoIndex === idIdx ? 'true' : null"
           [nzSelected]="
             commonService.oneIndex === pageIdx &&
             commonService.twoIndex === idIdx
           "
           (click)="onClickNav(el)"
         >
-          <app-logo
-            *ngIf="el.icon"
-            [src]="el.icon"
-            class="mr-2 flex-center"
-            [size]="25"
-            [radius]="0"
-            [name]="el.title"
-          />
+          <cmzt-icon *ngIf="el.icon" name="folder" class="cmzt-category" />
           <span class="ellipsis">{{ el.title }}</span>
 
-          <div
+          <button
+            type="button"
             *ngIf="
               commonService.oneIndex === pageIdx &&
               commonService.twoIndex === idIdx
             "
             (click)="commonService.onCollapseAll($event)"
+            [attr.aria-label]="commonService.collapsed ? '展开当前分类分组' : '收起当前分类分组'"
             class="collapse-wrapper"
           >
-            <i
-              *ngIf="!isCollapsed"
-              class="iconfont iconweibiaoti25 collapseIcon"
-              [class.active]="commonService.collapsed"
-            >
-            </i>
-          </div>
+            <cmzt-icon [name]="commonService.collapsed ? 'expand' : 'collapse'" />
+          </button>
         </li>
       </ul>
     </li>

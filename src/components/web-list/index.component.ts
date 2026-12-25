@@ -2,14 +2,14 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
-import { Component, Input } from '@angular/core'
+import { Component, DestroyRef, Input } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule } from '@angular/common'
 import { navs } from 'src/store'
 import type { IWebProps } from 'src/types'
 import { TopType } from 'src/types'
 import { queryString, fuzzySearch, isMobile, getDefaultTheme } from 'src/utils'
 import { isNumber } from 'src/utils/pureUtils'
-import { isLogin } from 'src/utils/user'
 import { ActivatedRoute, Router } from '@angular/router'
 import { CommonService } from 'src/services/common'
 import { JumpService } from 'src/services/jump'
@@ -18,7 +18,6 @@ import { DEFAULT_SORT_INDEX } from 'src/constants/symbol'
 import { CardComponent } from 'src/components/card/index.component'
 import event from 'src/utils/mitt'
 
-let DEFAULT_WEBSITE: Array<IWebProps> = []
 
 @Component({
   standalone: true,
@@ -39,36 +38,23 @@ export class WebListComponent {
 
   constructor(
     private router: Router,
+    private destroyRef: DestroyRef,
     public jumpService: JumpService,
     private activatedRoute: ActivatedRoute,
     public commonService: CommonService,
   ) {}
 
   ngOnInit() {
-    const init = () => {
-      this.getTopWeb()
-      this.activatedRoute.queryParams.subscribe(() => {
-        const { q } = queryString()
-
-        if (this.search && q.trim()) {
-          const result = fuzzySearch(navs(), q)
-          if (result.length === 0) {
-            this.dataList = []
-          } else {
-            this.dataList = result[0].nav.slice(0, this.max)
-          }
-        } else {
-          this.dataList = DEFAULT_WEBSITE
-        }
-      })
-    }
-    if (window.__FINISHED__) {
-      init()
-    } else {
-      event.on('WEB_FINISH', () => {
-        init()
-      })
-    }
+    this.getTopWeb()
+    const pinnedWebsites = this.dataList
+    this.activatedRoute.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const { q } = queryString()
+      if (this.search && q.trim()) {
+        this.dataList = fuzzySearch(navs(), q)[0]?.nav.slice(0, this.max) ?? []
+      } else {
+        this.dataList = pinnedWebsites
+      }
+    })
   }
 
   // 获取置顶WEB
@@ -92,7 +78,7 @@ export class WebListComponent {
 
         const item = nav[i]
         if (item.url) {
-          if (item.top && (isLogin || !item.ownVisible)) {
+          if (item.top) {
             const isMatch = (item.topTypes || []).some(
               (v: number) => path === TopType[v],
             )
@@ -119,6 +105,5 @@ export class WebListComponent {
       event.emit('DOCK_LIST', dockList)
       this.dataList = this.dataList.slice(dockCount)
     }
-    DEFAULT_WEBSITE = this.dataList
   }
 }

@@ -1,21 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 64" role="img" aria-label="CMZT">
-  <defs>
-    <linearGradient id="cmzt-bg" x1="8" y1="6" x2="56" y2="59" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2D7CFF"/>
-      <stop offset="1" stop-color="#19C7B4"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="3" width="58" height="58" rx="17" fill="url(#cmzt-bg)"/>
-  <path d="M42.4 21.9A15.2 15.2 0 1 0 42.4 42.1" fill="none" stroke="#fff" stroke-width="6.2" stroke-linecap="round"/>
-  <g transform="rotate(35 31 32)">
-    <path d="M31 20.5 36.2 33.8 31 31.7Z" fill="#fff"/>
-    <path d="M31 43.5 25.8 30.2 31 32.3Z" fill="#DDF8FF" fill-opacity=".82"/>
-  </g>
-  <circle cx="31" cy="32" r="2.3" fill="#1769E8"/>
-  <g fill="none" stroke="#F4F8FF" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M105 23.5A11 11 0 1 0 105 40.5"/>
-    <path d="M118 43V21L128 35 138 21V43"/>
-    <path d="M148 21H168L148 43H168"/>
-    <path d="M178 21H200M189 21V43"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 32" role="img" aria-label="CMZT">
+  <path fill="#F7F5EF" d="M12 2H28V8H14L8 14V24H28V30H2V12Z"/><path fill="#FF8466" d="M16 12H30V18H16Z"/><path transform="translate(44 4)" fill="#F7F5EF" d="M4 0H21V5H6L5 6V19H21V24H0V4ZM26 24V0H31L39 10L47 0H52V24H47V8L39 18L31 8V24ZM58 0H79V5L64 19H79V24H57V19L72 5H58ZM84 0H107V5H98V24H93V5H84Z"/>
 </svg>

@@ -1,1 +1,78 @@
-{"favicon":"/brand/cmzt-mark.svg","homeUrl":"http://127.0.0.1:7003/","language":"zh-CN","loading":"random","showGithub":true,"title":"CMZT - 精选实用导航网站","description":"CMZT 是一个轻量级免费且强大的导航网站","keywords":"导航网站,前端资源,社区站点,设计师,实用工具,学习资源,运营,网络安全,node.js,AI工具,AI写作,AI论文,AI画图,AI转换,豆包,DeepSeek,ChatGPT,Grok","theme":"Side","appTheme":"Current","headerContent":"","footerContent":"<div class=\"bg-white py-6 px-4 mx-auto text-center dark-bg dark-border-color\"><div class=\"dark-white text-sm font-bold\">CMZT · 本地导航</div><div class=\"text-gray-600 dark-white-700 text-xs mt-2\">共收录 ${total} 个网站 · 基于 <a href=\"https://github.com/liuzi6612/nav\" target=\"_blank\" rel=\"noopener noreferrer\">Nav</a>（GPL-3.0）</div></div>","iconfontUrl":"//at.alicdn.com/t/font_2522843_wl70o31sy6.js","baiduStatisticsUrl":"","cnzzStatisticsUrl":"","simThemeImages":[],"simThemeDesc":"","simThemeHeight":0,"simThemeAutoplay":true,"sideThemeImages":[],"sideThemeHeight":0,"sideThemeAutoplay":true,"shortcutThemeShowWeather":true,"shortcutThemeImages":[],"showLanguage":true,"showRate":false,"mirrorList":null,"showThemeToggle":true,"lightCardStyle":"icon","simCardStyle":"original","sideCardStyle":"standard","actionUrl":"","errorUrlCount":0,"checkUrl":false,"superCardStyle":"column","superTitle":"","superImages":[],"sideTitle":"CMZT","simTitle":" ","lightOverType":"ellipsis","simOverType":"ellipsis","superOverType":"ellipsis","openSEO":false,"shortcutTitle":" ","lightImages":[],"allowCollect":false,"email":"","spiderIcon":"NO","spiderDescription":"NO","spiderTitle":"NO","spiderQty":1005,"loadingCode":"<style>.cmzt-loader{z-index:9999;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;background:#F4F8FF}.cmzt-loader img{width:64px;height:64px;animation:cmzt-breathe 1.4s ease-in-out infinite}.cmzt-loader strong{font:800 28px/1 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.16em;color:#0B1B33}@keyframes cmzt-breathe{0%,100%{transform:scale(.94);opacity:.78}50%{transform:scale(1);opacity:1}}</style><div class=\"cmzt-loader\"><img src=\"/brand/cmzt-mark.svg\" alt=\"CMZT\"><strong>CMZT</strong></div>","lightFooterHTML":"","simFooterHTML":"","superFooterHTML":"","sideFooterHTML":"","sideCollapsed":false,"spiderTimeout":10,"appCardStyle":"retro","shortcutDockCount":7,"lightDocTitle":"","simDocTitle":"","superDocTitle":"","sideDocTitle":"","shortDocTitle":"个人主页","appDocTitle":"","gitHubCDN":"gcore.jsdelivr.net","shortcutDocTitle":"个人主页","openSearch":true,"runtime":1524672000000,"components":[{"id":-7,"type":7},{"id":-1,"type":1},{"id":1,"type":5},{"id":-2,"type":2},{"id":-3,"type":3}],"userActions":[],"createWebKey":"","spiderImg":"NO","logo":"/brand/cmzt-logo-on-light.svg","darkLogo":"/brand/cmzt-logo-on-dark.svg","pwaEnable":true,"pwaName":"CMZT","pwaIcon":"/icons/icon-512x512.png"}
+{
+  "favicon": "brand/index/favicon.svg",
+  "language": "zh-CN",
+  "title": "CMZT - 精选实用导航网站",
+  "description": "CMZT 是一个轻量级免费且强大的导航网站",
+  "keywords": "导航网站,前端资源,社区站点,设计师,实用工具,学习资源,运营,网络安全,node.js,AI工具,AI写作,AI论文,AI画图,AI转换,豆包,DeepSeek,ChatGPT,Grok",
+  "theme": "Side",
+  "appTheme": "Current",
+  "footerContent": "<div class=\"bg-white py-6 px-4 mx-auto text-center dark-bg dark-border-color\"><div class=\"dark-white text-sm font-bold\">CMZT · 本地导航</div><div class=\"text-gray-600 dark-white-700 text-xs mt-2\">共收录 ${total} 个网站 · 基于 <a href=\"https://github.com/liuzi6612/nav\" target=\"_blank\" rel=\"noopener noreferrer\">Nav</a>（GPL-3.0）</div></div>",
+  "simThemeImages": [],
+  "simThemeDesc": "",
+  "simThemeHeight": 0,
+  "simThemeAutoplay": true,
+  "sideThemeImages": [],
+  "sideThemeHeight": 0,
+  "sideThemeAutoplay": true,
+  "shortcutThemeShowWeather": true,
+  "shortcutThemeImages": [],
+  "showLanguage": true,
+  "showRate": false,
+  "showThemeToggle": true,
+  "lightCardStyle": "icon",
+  "simCardStyle": "original",
+  "sideCardStyle": "standard",
+  "superCardStyle": "column",
+  "superTitle": "",
+  "superImages": [],
+  "sideTitle": "CMZT",
+  "simTitle": " ",
+  "lightOverType": "ellipsis",
+  "simOverType": "ellipsis",
+  "superOverType": "ellipsis",
+  "openSEO": false,
+  "shortcutTitle": " ",
+  "lightImages": [],
+  "loadingCode": "<style>\n  .cmzt-loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #F7F5EF; }\n  .cmzt-loader img { display: block; width: auto; height: 64px; }\n  .cmzt-loader .loader-dark, .cmzt-loader-dark .loader-light { display: none; }\n  .cmzt-loader-dark .cmzt-loader { background: #202322; }\n  .cmzt-loader-dark .cmzt-loader .loader-dark { display: block; }\n</style>\n<script>\n  try {\n    const savedTheme = localStorage.getItem('isDark');\n    const dark = savedTheme === null ? matchMedia('(prefers-color-scheme: dark)').matches : savedTheme === '1';\n    document.documentElement.classList.toggle('cmzt-loader-dark', dark);\n  } catch {}\n</script>\n<div class=\"cmzt-loader\">\n  <img class=\"loader-light\" src=\"brand/index/compact-light.svg\" alt=\"CMZT\">\n  <img class=\"loader-dark\" src=\"brand/index/compact-dark.svg\" alt=\"CMZT\">\n</div>",
+  "lightFooterHTML": "",
+  "simFooterHTML": "",
+  "superFooterHTML": "",
+  "sideFooterHTML": "",
+  "sideCollapsed": false,
+  "appCardStyle": "retro",
+  "shortcutDockCount": 7,
+  "lightDocTitle": "",
+  "simDocTitle": "",
+  "superDocTitle": "",
+  "sideDocTitle": "",
+  "appDocTitle": "",
+  "shortcutDocTitle": "个人主页",
+  "openSearch": true,
+  "runtime": 1524672000000,
+  "components": [
+    {
+      "id": -7,
+      "type": 7
+    },
+    {
+      "id": -1,
+      "type": 1
+    },
+    {
+      "id": 1,
+      "type": 5
+    },
+    {
+      "id": -2,
+      "type": 2
+    },
+    {
+      "id": -3,
+      "type": 3
+    }
+  ],
+  "logo": "brand/index/horizontal-light.svg",
+  "darkLogo": "brand/index/horizontal-dark.svg",
+  "pwaEnable": true,
+  "pwaIcon": "icons/icon-512x512.png"
+}

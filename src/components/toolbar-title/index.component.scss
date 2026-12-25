@@ -11,21 +11,4 @@
   margin-bottom: 15px;
   user-select: none;
   margin-top: 10px;
-  .edit-icon {
-    display: none;
-    vertical-align: middle;
-    margin: 0 5px;
-  }
-  &:hover {
-    .edit-icon {
-      display: inline-block;
-    }
-  }
-  .add-icon {
-    position: relative;
-    z-index: 6;
-    cursor: pointer;
-    color: #666;
-    right: 10px;
-  }
 }

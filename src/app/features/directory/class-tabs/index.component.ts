@@ -13,7 +13,7 @@ import {
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import type { INavThreeProp } from '@/core/types'
-import { scrollIntoViewLeft, queryString } from '@/core/utils'
+import { scrollIntoViewLeft } from '@/core/utils'
 import { fromEvent, Subscription } from 'rxjs'
 import { debounceTime } from 'rxjs/operators'
 
@@ -30,58 +30,36 @@ export class ClassTabsComponent {
   @ViewChildren('item') items!: QueryList<ElementRef>
   @Input() data?: INavThreeProp[] = []
   @Input() selector: string = ''
+  @Input() selectedGroupId: number | null = null
 
   activeIndex = 0
   private toolbarItems: HTMLElement[] = []
   private scrollSubscription: Subscription | null = null
   private disableScrollEvent = false
 
-  constructor() {}
+  private frame = 0
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['data']) {
-      const { currentValue = [], previousValue = [] } = changes['data']
-      const currentIds = currentValue
-        .map((item: any) => item.id)
-        .join(',')
-      const previousIds = previousValue
-        .map((item: any) => item.id)
-        .join(',')
-      if (currentIds === previousIds) return
-      const { id } = queryString(false)
-      const idx = this.data?.findIndex((item) => item.id === Number(id)) || -1
-      if (idx === -1) {
-        this.selectTab(0)
-      } else {
-        setTimeout(() => {
-          this.getToolbarItems()
-          this.selectTab(idx)
-        }, 100)
-      }
-
-      requestAnimationFrame(() => {
-        if (idx === -1) {
-          this.getToolbarItems()
-          this.setAnchorStyle()
-        }
-
-        if (this.scrollSubscription) {
-          this.scrollSubscription.unsubscribe()
-          this.scrollSubscription = null
-        }
-        const target = this.getTarget()
-        this.scrollSubscription = fromEvent(target, 'scroll')
-          .pipe(debounceTime(100))
-          .subscribe(() => this.handleScroll())
-      })
-    }
+    if (!changes['data'] && !changes['selectedGroupId']) return
+    cancelAnimationFrame(this.frame)
+    this.frame = requestAnimationFrame(() => {
+      this.getToolbarItems()
+      const index =
+        this.data?.findIndex((item) => item.id === this.selectedGroupId) ?? -1
+      this.activeIndex = Math.max(0, index)
+      this.scrollIntoViewTabs()
+      this.setAnchorStyle()
+      if (index >= 0) this.scrollIntoView('instant')
+      this.scrollSubscription?.unsubscribe()
+      this.scrollSubscription = fromEvent(this.getTarget(), 'scroll')
+        .pipe(debounceTime(100))
+        .subscribe(() => this.handleScroll())
+    })
   }
 
   ngOnDestroy() {
-    if (this.scrollSubscription) {
-      this.scrollSubscription.unsubscribe()
-      this.scrollSubscription = null
-    }
+    cancelAnimationFrame(this.frame)
+    this.scrollSubscription?.unsubscribe()
   }
 
   private getTarget() {
@@ -133,18 +111,14 @@ export class ClassTabsComponent {
   }
 
   private scrollIntoViewTabs() {
-    scrollIntoViewLeft(
-      this.parentElement.nativeElement,
-      this.items.toArray()[this.activeIndex].nativeElement,
-      {
-        behavior: 'smooth',
-      },
-    )
+    const item = this.items?.get(this.activeIndex)?.nativeElement
+    if (!item || !this.parentElement) return
+    scrollIntoViewLeft(this.parentElement.nativeElement, item, {
+      behavior: 'smooth',
+    })
   }
 
   selectTab(index: number) {
-    if (this.activeIndex === index && index <= 0) return
-
     this.activeIndex = index
     this.scrollIntoViewTabs()
     this.setAnchorStyle()
@@ -163,17 +137,15 @@ export class ClassTabsComponent {
     anchorElement.style.left = `${left}px`
   }
 
-  private scrollIntoView() {
-    const id = this.data?.[this.activeIndex].id
-    if (!id) return
-    const el = document.getElementById(`t${id}`)
+  private scrollIntoView(behavior: ScrollBehavior = 'smooth') {
+    const el = this.toolbarItems[this.activeIndex]
     if (el) {
       const offfsetTop = el.offsetTop
       const top = offfsetTop - this.parentElement.nativeElement.offsetHeight
       const target = this.getTarget()
       target.scrollTo({
         top,
-        behavior: 'smooth',
+        behavior,
       })
     }
   }

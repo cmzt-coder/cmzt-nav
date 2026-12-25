@@ -1,6 +1,8 @@
 <div *ngIf="data && data.length > 1" class="class-tabs dark-bg-gary2" #parent>
   <div #anchor class="anchor"></div>
-  <div
+  <button
+    type="button"
+    [attr.aria-pressed]="activeIndex === i"
     #item
     class="tab dark-hover"
     [class.active]="activeIndex === i"
@@ -8,5 +10,5 @@
     (click)="selectTab(i)"
   >
     {{ tab.title }}
-  </div>
+  </button>
 </div>

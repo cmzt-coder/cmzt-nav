@@ -18,7 +18,7 @@
       >
         <div
           class="ml-2"
-          *ngIf="commonService.searchKeyword && dataSource.breadcrumb"
+          *ngIf="commonService.searchKeyword() && dataSource.breadcrumb"
         >
           <app-breadcrumb [data]="dataSource" />
         </div>
@@ -91,7 +91,7 @@
       >
         <div
           class="mb-2"
-          *ngIf="commonService.searchKeyword && dataSource.breadcrumb"
+          *ngIf="commonService.searchKeyword() && dataSource.breadcrumb"
         >
           <app-breadcrumb [data]="dataSource" />
         </div>
@@ -122,7 +122,7 @@
       >
         <div
           class="mb-2"
-          *ngIf="commonService.searchKeyword && dataSource.breadcrumb"
+          *ngIf="commonService.searchKeyword() && dataSource.breadcrumb"
         >
           <app-breadcrumb [data]="dataSource" />
         </div>
@@ -151,7 +151,7 @@
       >
         <div
           class="ml-2 mt-2"
-          *ngIf="commonService.searchKeyword && dataSource.breadcrumb"
+          *ngIf="commonService.searchKeyword() && dataSource.breadcrumb"
         >
           <app-breadcrumb [data]="dataSource" />
         </div>
@@ -202,7 +202,7 @@
         <div class="poster-box" [style.background]="backgroundColor">
           <div
             class="breadcrumb"
-            *ngIf="commonService.searchKeyword && dataSource.breadcrumb"
+            *ngIf="commonService.searchKeyword() && dataSource.breadcrumb"
           >
             <app-breadcrumb [data]="dataSource" />
           </div>
@@ -273,7 +273,7 @@
       >
         <div
           class="mb-2"
-          *ngIf="commonService.searchKeyword && dataSource.breadcrumb"
+          *ngIf="commonService.searchKeyword() && dataSource.breadcrumb"
         >
           <app-breadcrumb [data]="dataSource" />
         </div>

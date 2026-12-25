@@ -14,6 +14,7 @@ import type { ThemeType } from '../types'
 import { STORAGE_KEY_MAP } from '@/core/constants'
 import { CODE_SYMBOL } from '@/core/constants/symbol'
 import { SearchType } from '@/features/search/search/types'
+import { resolveSideCategory } from '@/features/directory/side-location'
 import { navs, search, settings, tagMap } from '@/core/store'
 import { $t, getWeekdays } from '@/core/locale'
 import event from '@/core/utils/mitt'
@@ -31,8 +32,7 @@ export function fuzzySearch(
   }
   keyword = keyword.toLowerCase()
 
-  const { type, id } = queryString()
-  const { oneIndex, twoIndex } = getClassById(id)
+  const { type, id, parent } = queryString()
   const sType = Number(type) || SearchType.All
   const navData: IWebProps[] = []
   let resultList: INavThreeProp[] = [
@@ -211,7 +211,8 @@ export function fuzzySearch(
   }
 
   if (sType === SearchType.Current) {
-    f(navList[oneIndex].nav[twoIndex].nav)
+    const groups = resolveSideCategory(navList, id, parent)?.category.nav ?? navList[0]?.nav[0]?.nav
+    if (groups) f(groups)
   } else {
     f()
   }
@@ -233,6 +234,7 @@ export function queryString(cached: boolean = true) {
   const search = href.split('?')[1] || ''
   const parseQs = qs.parse(search)
   let id = parseQs['id']
+  let parent = parseQs['parent']
 
   if (cached && parseQs['id'] == null) {
     try {
@@ -240,6 +242,7 @@ export function queryString(cached: boolean = true) {
       if (location) {
         const localLocation = JSON.parse(location)
         id = localLocation.id
+        parent = localLocation.parent
       }
     } catch {}
   }
@@ -249,16 +252,18 @@ export function queryString(cached: boolean = true) {
     type: parseQs['type'],
     q: (parseQs['q'] || '') as string,
     id,
+    parent,
   } as const
 }
 
 export function setLocation() {
-  const { id } = queryString()
+  const { id, parent } = queryString()
 
   window.localStorage.setItem(
     STORAGE_KEY_MAP.LOCATION,
     JSON.stringify({
       id,
+      parent,
     }),
   )
 }

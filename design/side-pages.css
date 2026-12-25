@@ -1,0 +1,124 @@
+/* Side 原型独有：共用导航，首页与分类列表占据各自的内容页。 */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.preview-bar {
+  flex: none;
+}
+.preview-note {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 14px 16px;
+}
+#side-home {
+  padding-inline: clamp(12px, 2vw, 32px);
+  padding-bottom: 16px;
+}
+#side-home .quick-links {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.finder {
+  flex: none;
+}
+.sidebar .home-link {
+  margin-block: 8px 4px;
+}
+.sidebar .home-link.active {
+  background: var(--soft);
+  box-shadow: inset -2px 0 var(--accent);
+}
+.home-icon {
+  width: 22px;
+  text-align: center;
+  font-size: 23px;
+}
+.directory-view {
+  padding: 12px clamp(16px, 3vw, 48px) 32px;
+}
+.directory-header {
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px 18px;
+  margin-bottom: 20px;
+}
+.directory-breadcrumb,
+.directory-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.directory-breadcrumb {
+  color: var(--quiet);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.directory-breadcrumb a,
+#title-home:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.directory-title h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.25;
+}
+.directory-total {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.web-card > a {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.web-card .web-heading {
+  padding: 12px 12px 0;
+}
+.web-card p {
+  margin: 8px 12px 14px;
+  min-height: 38px;
+}
+.web-card .web-footer {
+  margin-top: auto;
+}
+.web-card:focus-within,
+.web-card:hover {
+  border-color: var(--accent);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  #mobile-menu {
+    position: static;
+    flex: none;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .preview-bar .edition {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .layouts button {
+    padding-inline: 8px;
+    min-height: 36px;
+  }
+  .directory-view {
+    padding-block-start: 4px;
+  }
+}

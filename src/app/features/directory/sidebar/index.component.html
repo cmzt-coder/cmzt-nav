@@ -13,36 +13,72 @@
 
   <button
     type="button"
-    aria-label="分类菜单"
+    [attr.aria-label]="$t('_directory')"
+    aria-controls="side-navigation"
     [attr.aria-expanded]="openSidebar"
     class="mobile-collapse flex md:hidden dark-bg-gary dark-white-700"
     (click)="toggleSidebar()"
   >
-    <cmzt-icon
-      name="double-right"
-      *ngIf="!openSidebar"
-    />
-    <cmzt-icon
-      name="double-left"
-      *ngIf="openSidebar"
-    />
+    <cmzt-icon [name]="openSidebar ? 'double-left' : 'double-right'" />
+    <span>{{ $t('_directory') }}</span>
   </button>
 
   <button
     type="button"
-    class="logo dark-bg dark-border-color2 pointer-events-none md:pointer-events-auto"
-    [attr.aria-label]="isCollapsed ? '展开侧栏' : '收起侧栏'"
+    class="logo desktop-logo dark-bg dark-border-color2"
+    [attr.aria-label]="$t(isCollapsed ? '_expandSidebar' : '_collapseSidebar')"
+    aria-controls="side-navigation"
     [attr.aria-expanded]="!isCollapsed"
     (click)="handleCollapsed()"
   >
-    <img
-      alt="CMZT"
-      [class.logo-symbol]="isCollapsed"
-      [src]="'brand/index/' + (isCollapsed ? 'symbol-' : 'horizontal-') + (isDark ? 'dark.svg' : 'light.svg')"
+    <ng-container
+      *ngTemplateOutlet="brand; context: { compact: isCollapsed }"
     />
   </button>
+  <a
+    routerLink="/side"
+    class="logo mobile-logo dark-bg dark-border-color2"
+    [attr.aria-label]="$t('_home')"
+    (click)="closeSidebar()"
+  >
+    <ng-container *ngTemplateOutlet="brand" />
+  </a>
 
-  <ul nz-menu nzMode="inline" class="sider dark-bg select-none auto-scrollbar">
+  <ng-template #brand let-compact="compact">
+    <img
+      alt="CMZT"
+      [class.logo-symbol]="compact"
+      [src]="
+        'brand/index/' +
+        (compact ? 'symbol-' : 'horizontal-') +
+        (isDark ? 'dark.svg' : 'light.svg')
+      "
+    />
+  </ng-template>
+
+  <ul
+    id="side-navigation"
+    nz-menu
+    nzMode="inline"
+    class="sider dark-bg select-none auto-scrollbar"
+  >
+    <li
+      nz-menu-item
+      class="home-menu-item"
+      [nzSelected]="commonService.sideView() === 'home'"
+    >
+      <a
+        routerLink="/side"
+        class="sidebar-link"
+        (click)="closeSidebar()"
+        [attr.aria-current]="
+          commonService.sideView() === 'home' ? 'page' : null
+        "
+      >
+        <span class="home-icon" aria-hidden="true">⌂</span>
+        <span [class.sr-only]="isCollapsed">{{ $t('_home') }}</span>
+      </a>
+    </li>
     <li
       nz-submenu
       *ngFor="
@@ -50,17 +86,28 @@
         index as pageIdx;
         trackBy: commonService.trackByItem
       "
-      (nzOpenChange)="openMenu(item)"
+      (nzOpenChange)="openMenu(item, $event)"
       [nzTitle]="titleTpl"
       [nzOpen]="item.id === menuOpenId"
     >
       <ng-template #titleTpl>
-        <cmzt-icon [category]="item.id" class="cmzt-category sideicon"
-          [class.cmzt-current-category]="commonService.oneIndex === pageIdx" />
-        <span class="menu-title ellipsis" [class.sr-only]="isCollapsed"
-          [class.cmzt-current-category]="commonService.oneIndex === pageIdx">{{
-          item.title
-        }}</span>
+        <cmzt-icon
+          [category]="item.id"
+          class="cmzt-category sideicon"
+          [class.cmzt-current-category]="
+            commonService.sideView() === 'category' &&
+            commonService.sideCategory()?.oneIndex === pageIdx
+          "
+        />
+        <span
+          class="menu-title ellipsis"
+          [class.sr-only]="isCollapsed"
+          [class.cmzt-current-category]="
+            commonService.sideView() === 'category' &&
+            commonService.sideCategory()?.oneIndex === pageIdx
+          "
+          >{{ item.title }}</span
+        >
       </ng-template>
 
       <ul>
@@ -71,28 +118,50 @@
             let idIdx = index;
             trackBy: commonService.trackByItem
           "
-          [class.cmzt-current-category]="commonService.oneIndex === pageIdx && commonService.twoIndex === idIdx"
-          [attr.aria-current]="commonService.oneIndex === pageIdx && commonService.twoIndex === idIdx ? 'true' : null"
-          [nzSelected]="
-            commonService.oneIndex === pageIdx &&
-            commonService.twoIndex === idIdx
+          [class.cmzt-current-category]="
+            commonService.sideView() === 'category' &&
+            commonService.sideCategory()?.oneIndex === pageIdx &&
+            commonService.sideCategory()?.twoIndex === idIdx
           "
-          (click)="onClickNav(el)"
+          [nzSelected]="
+            commonService.sideView() === 'category' &&
+            commonService.sideCategory()?.oneIndex === pageIdx &&
+            commonService.sideCategory()?.twoIndex === idIdx
+          "
         >
-          <cmzt-icon *ngIf="el.icon" name="folder" class="cmzt-category" />
-          <span class="ellipsis">{{ el.title }}</span>
+          <a
+            class="sidebar-link"
+            routerLink="/side"
+            [queryParams]="{ id: el.id, parent: item.id }"
+            [attr.aria-current]="
+              commonService.sideView() === 'category' &&
+              commonService.sideCategory()?.oneIndex === pageIdx &&
+              commonService.sideCategory()?.twoIndex === idIdx
+                ? 'page'
+                : null
+            "
+            (click)="closeSidebar()"
+          >
+            <cmzt-icon *ngIf="el.icon" name="folder" class="cmzt-category" />
+            <span class="ellipsis">{{ el.title }}</span>
+          </a>
 
           <button
             type="button"
             *ngIf="
-              commonService.oneIndex === pageIdx &&
-              commonService.twoIndex === idIdx
+              commonService.sideView() === 'category' &&
+              commonService.sideCategory()?.oneIndex === pageIdx &&
+              commonService.sideCategory()?.twoIndex === idIdx
             "
             (click)="commonService.onCollapseAll($event)"
-            [attr.aria-label]="commonService.collapsed ? '展开当前分类分组' : '收起当前分类分组'"
+            [attr.aria-label]="
+              commonService.collapsed ? '展开当前分类分组' : '收起当前分类分组'
+            "
             class="collapse-wrapper"
           >
-            <cmzt-icon [name]="commonService.collapsed ? 'expand' : 'collapse'" />
+            <cmzt-icon
+              [name]="commonService.collapsed ? 'expand' : 'collapse'"
+            />
           </button>
         </li>
       </ul>

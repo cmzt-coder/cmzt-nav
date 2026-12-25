@@ -3,13 +3,14 @@
 // See https://github.com/liuzi6612/nav
 
 import { CmztIconComponent } from '@/shared/cmzt-icon/index.component'
-import { Component, Input } from '@angular/core'
-import type { INavProps, INavTwoProp } from '@/core/types'
+import { Component, effect, HostListener } from '@angular/core'
+import { RouterLink } from '@angular/router'
+import type { INavProps } from '@/core/types'
 import { CommonModule } from '@angular/common'
 import { NzMenuModule } from 'ng-zorro-antd/menu'
 import { CommonService } from '@/core/services/common'
-import { navs } from '@/core/store'
 import { settings } from '@/core/store'
+import { $t } from '@/core/locale'
 import { STORAGE_KEY_MAP } from '@/core/constants'
 import { isMobile, isDark } from '@/core/utils'
 import { NzLayoutModule } from 'ng-zorro-antd/layout'
@@ -28,31 +29,56 @@ function getDefaultCollapsed(): boolean {
 
 @Component({
   standalone: true,
-  imports: [CmztIconComponent, CommonModule, NzMenuModule, NzLayoutModule],
+  imports: [
+    CmztIconComponent,
+    CommonModule,
+    NzMenuModule,
+    NzLayoutModule,
+    RouterLink,
+  ],
   selector: 'app-sidebar',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
   providers: [],
 })
 export class SidebarComponent {
-  @Input() showTop: boolean = true
-
-  navs: INavProps[] = navs()
+  readonly $t = $t
   isDark = isDark()
   isCollapsed = getDefaultCollapsed()
   openSidebar = false
   menuOpenId = 0
-
-  constructor(public commonService: CommonService) {
-    this.menuOpenId = this.navs[commonService.oneIndex]?.id || 0
-
-    event.on('EVENT_DARK', (isDark: unknown) => {
-      this.isDark = isDark as boolean
-    })
+  private readonly syncDark = (value: unknown) => {
+    this.isDark = value as boolean
   }
 
-  openMenu(item: INavProps) {
-    this.menuOpenId = item.id
+  constructor(public commonService: CommonService) {
+    this.menuOpenId = commonService.navs()[0]?.id ?? 0
+    effect(() => {
+      const selection = commonService.sideCategory()
+      if (selection) this.menuOpenId = selection.root.id
+      this.closeSidebar()
+    })
+    event.on('EVENT_DARK', this.syncDark)
+  }
+
+  openMenu(item: INavProps, open: boolean) {
+    if (open) this.menuOpenId = item.id
+    else if (this.menuOpenId === item.id) this.menuOpenId = 0
+  }
+
+  @HostListener('document:keydown.escape')
+  closeSidebar() {
+    if (this.openSidebar) this.toggleSidebar(false)
+  }
+
+  @HostListener('window:resize')
+  closeOnDesktop() {
+    if (window.innerWidth >= 768) this.closeSidebar()
+  }
+
+  ngOnDestroy() {
+    this.closeSidebar()
+    event.off('EVENT_DARK', this.syncDark)
   }
 
   toggleSidebar(openSidebar?: boolean) {
@@ -73,10 +99,5 @@ export class SidebarComponent {
     setTimeout(() => {
       event.emit('COMPONENT_CHECK_OVER')
     }, 300)
-  }
-
-  onClickNav(item: INavTwoProp) {
-    this.commonService.handleClickClass(item.id)
-    this.toggleSidebar(false)
   }
 }

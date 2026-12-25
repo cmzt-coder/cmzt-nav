@@ -2,18 +2,12 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
-import { Injectable, computed } from '@angular/core'
+import { Injectable, computed, signal } from '@angular/core'
 import { Router, ActivatedRoute } from '@angular/router'
 import { navs, settings } from '@/core/store'
-import {
-  queryString,
-  fuzzySearch,
-  matchCurrentList,
-  getOverIndex,
-  getClassById,
-} from '@/core/utils'
+import { fuzzySearch, getOverIndex } from '@/core/utils'
 import type { INavThreeProp } from '@/core/types'
-import event from '@/core/utils/mitt'
+import { resolveSideCategory } from '@/features/directory/side-location'
 
 @Injectable({
   providedIn: 'root',
@@ -22,39 +16,32 @@ export class CommonService {
   readonly settings = settings
   readonly title = computed(() => settings().title.trim().split(/\s/)[0])
   readonly navs = navs
-  currentList: INavThreeProp[] = []
-  twoIndex = 0
-  oneIndex = 0
-  sliceMax = 0
-  selectedThreeIndex = 0 // 第三级菜单选中
-  searchKeyword = ''
+  readonly sideCategory = signal<ReturnType<typeof resolveSideCategory>>(null)
+  readonly searchKeyword = signal('')
+  readonly sideView = computed(() =>
+    this.searchKeyword() ? 'search' : this.sideCategory() ? 'category' : 'home',
+  )
+  readonly currentList = signal<INavThreeProp[]>([])
   overIndex = Number.MAX_SAFE_INTEGER
 
   constructor(
     private router: Router,
     private activatedRoute: ActivatedRoute,
   ) {
-    const getData = () => {
-      const { id, q } = queryString()
-      const { oneIndex, twoIndex, threeIndex } = getClassById(id)
-      this.oneIndex = oneIndex
-      this.twoIndex = twoIndex
-      this.selectedThreeIndex = threeIndex
-      this.searchKeyword = q
-
-      if (q) {
-        this.currentList = fuzzySearch(this.navs(), q)
-      } else {
-        this.currentList = matchCurrentList()
-      }
-    }
-
-    this.activatedRoute.queryParams.subscribe(() => {
-      this.sliceMax = 0
-      getData()
-      setTimeout(() => {
-        this.sliceMax = Number.MAX_SAFE_INTEGER
-      }, 100)
+    this.activatedRoute.queryParamMap.subscribe((params) => {
+      const category = resolveSideCategory(
+        this.navs(),
+        params.get('id'),
+        params.get('parent'),
+      )
+      const keyword = params.get('q')?.trim() ?? ''
+      this.sideCategory.set(category)
+      this.searchKeyword.set(keyword)
+      this.currentList.set(
+        keyword
+          ? fuzzySearch(this.navs(), keyword)
+          : (category?.category.nav ?? []),
+      )
     })
   }
 
@@ -66,12 +53,11 @@ export class CommonService {
         _: Date.now(),
       },
     })
-    event.emit('SEARCH_FOCUS')
   }
 
   onCollapseAll = (e?: Event) => {
     e?.stopPropagation()
-    const group = this.navs()[this.oneIndex]?.nav[this.twoIndex]
+    const group = this.sideCategory()?.category
     if (!group) return
     group.collapsed = !group.collapsed
     for (const item of group.nav) {
@@ -88,11 +74,7 @@ export class CommonService {
   }
 
   get collapsed() {
-    try {
-      return !!this.navs()[this.oneIndex].nav[this.twoIndex].collapsed
-    } catch {
-      return false
-    }
+    return !!this.sideCategory()?.category.collapsed
   }
 
   onCollapse = (item: INavThreeProp) => {

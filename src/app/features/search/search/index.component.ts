@@ -12,6 +12,8 @@ import {
   inject,
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { pairwise } from 'rxjs'
 import { FormsModule } from '@angular/forms'
 import {
   getDefaultSearchEngine,
@@ -117,6 +119,13 @@ export class SearchComponent {
     }
     event.on('EVENT_DARK', this.onDark)
     if (this.ai.open()) this.keyword = this.ai.question()
+    this.activatedRoute.queryParamMap.pipe(pairwise(), takeUntilDestroyed()).subscribe(([previous, current]) => {
+      if (previous.get('q') !== current.get('q')) this.keyword = current.get('q') ?? ''
+      if (previous.get('type') !== current.get('type')) {
+        const type = Number(current.get('type'))
+        this.searchTypeValue = type && type !== SearchType.Id ? type : SearchType.All
+      }
+    })
   }
 
   get logoImage() {
@@ -168,7 +177,7 @@ export class SearchComponent {
       mode: 'site',
       filter: this.searchTypeValue,
     })
-    const { id, ...params } = queryString()
+    const { id, parent, ...params } = queryString()
     void this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {

@@ -14,6 +14,8 @@ const messages = {
   _empty: `Sorry, we didn't find the result you want~`,
   _goBack: 'Go Back',
   _collapse: 'Open',
+  _expandSidebar: 'Expand sidebar',
+  _collapseSidebar: 'Collapse sidebar',
   _put: 'Fold',
   _closeDark: 'Close Dark',
   _openDark: 'Open Dark',
@@ -42,6 +44,9 @@ const messages = {
   _seconds: '{num} s',
   _tag: 'Tag',
   _searchRes: 'Search result',
+  _home: 'Home',
+  _directory: 'Directory',
+  _siteCount: '{num} sites',
   _class: 'Classify',
   _canNewVer:
     'Is there a new version available? Refresh to update the application?',

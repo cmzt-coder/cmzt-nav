@@ -16,15 +16,23 @@
       [autoplay]="commonService.settings().sideThemeAutoplay"
       [height]="commonService.settings().sideThemeHeight"
     />
-    <app-search [hideLogoOnMobile]="true" />
-    <app-home-widgets />
-    <div class="px-2.5">
-      <app-web-list
-        [search]="false"
-        [overflow]="true"
-        [iconSize]="35"
-        [max]="sidePinLimit"
-      />
+    <app-search #homepageSearch [hideLogoOnMobile]="true" />
+    <div
+      class="home-widget-band"
+      [class.search-focused]="
+        homepageSearch.aiEnabled() && homepageSearch.ai.open()
+      "
+      (focusin)="homepageSearch.closeAi(false)"
+    >
+      <app-home-widgets (searchAgain)="homepageSearch.replaySearch($event)" />
+      <div class="px-2.5">
+        <app-web-list
+          [search]="false"
+          [overflow]="true"
+          [iconSize]="35"
+          [max]="sidePinLimit"
+        />
+      </div>
     </div>
 
     <div class="content" id="content">

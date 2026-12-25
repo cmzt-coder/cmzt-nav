@@ -17,11 +17,10 @@ export function sendJson(response, status, data, headers = {}) {
   response.end(JSON.stringify(data))
 }
 
-async function readBody(request) {
+async function readBody(request, limit = 128 * 1024) {
   if (request.headers['content-type']?.split(';')[0] !== 'application/json') {
     throw new AdminError(415, '请求必须使用 JSON。')
   }
-  const limit = 128 * 1024
   const chunks = []
   let size = 0
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
@@ -36,7 +35,7 @@ async function readBody(request) {
   }
 }
 
-export function createApi(store, origin) {
+export function createApi(store, origin, ai) {
   const sessions = new Map()
   let failures = []
   let password = digest(store.readPassword())
@@ -51,7 +50,18 @@ export function createApi(store, origin) {
           websiteCount: websites.length,
           settings,
           search,
+          aiEnabled: ai?.enabled() ?? false,
         })
+        return
+      }
+      if (ai && pathname === '/api/public/ai/search' && method === 'POST') {
+        if (request.headers.origin !== origin)
+          throw new AdminError(403, '请求来源无效。')
+        sendJson(
+          response,
+          200,
+          await ai.search(await readBody(request, 8 * 1024)),
+        )
         return
       }
       if (!pathname.startsWith('/api/admin/'))
@@ -107,6 +117,26 @@ export function createApi(store, origin) {
         sendJson(response, 200, { ok: true }, { 'Set-Cookie': cookie('', 0) })
       } else if (pathname === '/api/admin/state' && method === 'GET') {
         sendJson(response, 200, store.read())
+      } else if (ai && pathname === '/api/admin/ai' && method === 'GET') {
+        sendJson(response, 200, ai.summary())
+      } else if (
+        ai &&
+        method === 'POST' &&
+        ['/api/admin/ai', '/api/admin/ai/test'].includes(pathname)
+      ) {
+        const change = await readBody(request, 8 * 1024)
+        if (
+          !sessions.has(token) ||
+          sessions.get(token) <= Date.now() ||
+          !timingSafeEqual(password, digest(store.readPassword()))
+        ) {
+          throw new AdminError(401, '管理员会话已失效，请重新登录。')
+        }
+        sendJson(
+          response,
+          200,
+          pathname.endsWith('/test') ? await ai.test(change) : ai.save(change),
+        )
       } else if (
         method === 'POST' &&
         [

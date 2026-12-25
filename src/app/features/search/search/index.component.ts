@@ -2,7 +2,15 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 
 import { CmztIconComponent } from '@/shared/cmzt-icon/index.component'
-import { Component, Input, ViewChild, ElementRef } from '@angular/core'
+import {
+  Component,
+  computed,
+  Input,
+  ViewChild,
+  ElementRef,
+  HostListener,
+  inject,
+} from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import {
@@ -13,7 +21,11 @@ import {
   isMobile,
 } from '@/core/utils'
 import { Router, ActivatedRoute } from '@angular/router'
-import { search } from '@/core/store'
+import { aiEnabled, navs, search } from '@/core/store'
+import { SiteVisitsService, siteUrl } from '@/core/services/site-visits'
+import { AiSearch } from './ai-search'
+import { SearchHistory } from './search-history.service'
+import type { SearchEntry } from './search-history'
 import type { ISearchItemProps } from '@/core/types'
 import { SearchType } from './types'
 import { $t } from '@/core/locale'
@@ -43,6 +55,45 @@ export class SearchComponent {
   @Input() size: 'small' | 'default' | 'large' = 'large'
   @Input() showLogo = true
   @Input() hideLogoOnMobile = false
+  @Input() aiLayout: 'side' | 'overlay' = 'side'
+  @ViewChild('aiButton') aiButton?: ElementRef<HTMLButtonElement>
+  @ViewChild('aiHeading') aiHeading?: ElementRef<HTMLElement>
+  @ViewChild('aiManual') aiManual?: ElementRef<HTMLTextAreaElement>
+  readonly ai = inject(AiSearch)
+  readonly aiEnabled = aiEnabled
+  private readonly history = inject(SearchHistory)
+  private readonly visits = inject(SiteVisitsService)
+  private readonly siteIcons = computed(() => {
+    const icons = new Map<string, string>()
+    for (const category of navs()) {
+      if (category.ownVisible) continue
+      for (const subcategory of category.nav) {
+        if (subcategory.ownVisible) continue
+        for (const group of subcategory.nav) {
+          if (group.ownVisible) continue
+          for (const site of group.nav) {
+            if (!site.icon || site.ownVisible) continue
+            const url = siteUrl(site.url)
+            if (url && !icons.has(url)) icons.set(url, site.icon)
+          }
+        }
+      }
+    }
+    return icons
+  })
+  private readonly host = inject(ElementRef<HTMLElement>)
+  private aiTrigger: HTMLInputElement | HTMLButtonElement | undefined
+  private destroyed = false
+  aiInputError = ''
+  aiCopyStatus = ''
+  aiManualText = ''
+
+  private readonly onFocusSearch = () => {
+    if (!this.isMobile) this.inputFocus()
+  }
+  private readonly onDark = (dark: unknown) => {
+    this.isDark = dark as boolean
+  }
 
   readonly $t = $t
   readonly SearchType = SearchType
@@ -60,17 +111,12 @@ export class SearchComponent {
     private router: Router,
     private activatedRoute: ActivatedRoute,
   ) {
-    event.on('SEARCH_FOCUS', () => {
-      if (!this.isMobile) {
-        this.inputFocus()
-      }
-    })
+    event.on('SEARCH_FOCUS', this.onFocusSearch)
     if (this.searchTypeValue === SearchType.Id) {
       this.searchTypeValue = SearchType.All
     }
-    event.on('EVENT_DARK', (isDark: unknown) => {
-      this.isDark = isDark as boolean
-    })
+    event.on('EVENT_DARK', this.onDark)
+    if (this.ai.open()) this.keyword = this.ai.question()
   }
 
   get logoImage() {
@@ -80,7 +126,7 @@ export class SearchComponent {
 
   private inputFocus() {
     setTimeout(() => {
-      this.input?.nativeElement?.focus()
+      if (!this.destroyed && !this.ai.open()) this.input?.nativeElement?.focus()
     }, 100)
   }
 
@@ -102,6 +148,8 @@ export class SearchComponent {
   }
 
   triggerSearch() {
+    this.ai.open.set(false)
+    this.aiInputError = ''
     if (this.currentEngine.url) {
       if (this.currentEngine.url.includes('${q}')) {
         window.open(this.currentEngine.url.replaceAll('${q}', this.keyword))
@@ -112,8 +160,16 @@ export class SearchComponent {
       return
     }
 
+    this.runSiteSearch()
+  }
+
+  private runSiteSearch() {
+    this.history.record(this.keyword ?? '', {
+      mode: 'site',
+      filter: this.searchTypeValue,
+    })
     const { id, ...params } = queryString()
-    this.router.navigate([], {
+    void this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {
         ...params,
@@ -128,9 +184,157 @@ export class SearchComponent {
     }
   }
 
+  replaySearch(entry: SearchEntry) {
+    this.keyword = entry.text
+    this.host.nativeElement.scrollIntoView({ block: 'nearest' })
+    if (entry.mode === 'ai') {
+      this.startAi(this.input?.nativeElement)
+      return
+    }
+    this.closeAi(false)
+    this.aiInputError = ''
+    const siteEngine = this.searchEngineList.find((engine) => !engine.url)
+    if (siteEngine) this.currentEngine = siteEngine
+    this.searchTypeValue =
+      entry.filter !== SearchType.Id &&
+      typeof SearchType[entry.filter] === 'string'
+        ? entry.filter
+        : SearchType.All
+    this.runSiteSearch()
+  }
+
+  recommendationIcon(url: string) {
+    return this.siteIcons().get(siteUrl(url) ?? '') ?? ''
+  }
+
+  recordRecommendation(url: string, event: MouseEvent) {
+    if (event.type === 'click' || event.button === 1) this.visits.record(url)
+  }
+
   onKey(event: KeyboardEvent) {
-    if (event.code === 'Enter') {
-      this.triggerSearch()
+    if (
+      event.key !== 'Enter' ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.repeat
+    )
+      return
+    if (event.metaKey || event.ctrlKey) {
+      if (!this.aiEnabled()) return
+      event.preventDefault()
+      this.startAi(this.input.nativeElement)
+      return
+    }
+    this.triggerSearch()
+  }
+
+  ngOnDestroy() {
+    this.destroyed = true
+    event.off('SEARCH_FOCUS', this.onFocusSearch)
+    event.off('EVENT_DARK', this.onDark)
+  }
+
+  onEdit() {
+    this.ai.open.set(false)
+    this.aiInputError = ''
+  }
+
+  startAi(trigger?: HTMLInputElement | HTMLButtonElement) {
+    if (!this.aiEnabled()) return
+    const question = this.keyword?.trim() || ''
+    if (!question || question.length > 500) {
+      this.aiInputError = '请输入 1–500 个字符的问题。'
+      this.input.nativeElement.focus()
+      return
+    }
+    this.aiInputError = ''
+    this.aiCopyStatus = ''
+    this.aiManualText = ''
+    this.aiTrigger = trigger ?? this.aiButton?.nativeElement
+    this.history.record(question, { mode: 'ai' })
+    this.ai.start(question)
+    requestAnimationFrame(() => {
+      if (this.ai.open())
+        this.aiHeading?.nativeElement.focus({ preventScroll: true })
+    })
+  }
+
+  closeAi(restoreFocus = true) {
+    if (!this.ai.open()) return
+    this.ai.open.set(false)
+    this.aiManualText = ''
+    this.aiCopyStatus = ''
+    if (!restoreFocus) return
+    const trigger = this.aiTrigger?.isConnected
+      ? this.aiTrigger
+      : this.aiButton?.nativeElement
+    ;(trigger ?? this.input?.nativeElement)?.focus({ preventScroll: true })
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event) {
+    if (
+      this.ai.open() &&
+      event instanceof KeyboardEvent &&
+      !event.isComposing
+    ) {
+      event.preventDefault()
+      this.closeAi()
+    }
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  onSideOutsidePointer(event: PointerEvent) {
+    if (
+      this.aiLayout !== 'side' ||
+      !this.ai.open() ||
+      !(event.target instanceof Element) ||
+      this.host.nativeElement.contains(event.target) ||
+      event.target.closest('app-fixbar, .cdk-overlay-container')
+    )
+      return
+    // 在背景控件自己的回调之前关闭，避免误关一次新的历史回查。
+    this.closeAi(
+      !event.target.closest('a,button,input,select,textarea,[tabindex]'),
+    )
+  }
+
+  @HostListener('document:click', ['$event'])
+  onOutsideClick(event: MouseEvent) {
+    if (
+      this.aiLayout !== 'overlay' ||
+      !this.ai.open() ||
+      !(event.target instanceof Element)
+    )
+      return
+    if (
+      !this.host.nativeElement.contains(event.target) &&
+      !event.target.closest('app-fixbar')
+    )
+      this.closeAi()
+  }
+
+  async copyAiQuestion() {
+    const question = this.ai.question()
+    try {
+      await navigator.clipboard.writeText(question)
+      if (
+        !this.destroyed &&
+        this.ai.open() &&
+        this.ai.question() === question
+      ) {
+        this.aiCopyStatus = '问题已复制，请在豆包中粘贴。'
+        this.aiManualText = ''
+      }
+    } catch {
+      if (this.destroyed || !this.ai.open() || this.ai.question() !== question)
+        return
+      this.aiCopyStatus = ''
+      this.aiManualText = question
+      requestAnimationFrame(() => {
+        this.aiManual?.nativeElement.focus()
+        this.aiManual?.nativeElement.select()
+      })
     }
   }
 }

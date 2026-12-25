@@ -128,11 +128,8 @@
     </div>
     @if (ranking(); as rows) {
       <ol class="ranking" aria-live="polite">
-        @for (site of rows; track site.url; let i = $index) {
+        @for (site of rows; track site.url) {
           <li>
-            <span class="rank" aria-hidden="true"
-              >{{ i < 9 ? '0' : '' }}{{ i + 1 }}</span
-            >
             <a
               class="site-link"
               [href]="site.url"
@@ -281,4 +278,65 @@
     </div>
   </section>
   <section appWeatherCard aria-labelledby="weather-title"></section>
+  <section class="history" aria-labelledby="search-history-title">
+    <div class="top">
+      <h2 id="search-history-title">历史检索</h2>
+      <div class="switch" role="group" aria-label="历史检索排序">
+        <button
+          type="button"
+          [attr.aria-pressed]="historyOrder() === 'recent'"
+          (click)="changeHistoryOrder('recent')"
+        >
+          最近
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="historyOrder() === 'count'"
+          (click)="changeHistoryOrder('count')"
+        >
+          次数
+        </button>
+      </div>
+    </div>
+    <div class="legend">
+      <span>当前浏览器 · {{ historyEntries().length }} 条</span
+      ><span>检索次数</span>
+    </div>
+    <div
+      class="history-list"
+      #historyList
+      tabindex="0"
+      role="region"
+      aria-label="历史检索，可滚动查看更多"
+    >
+      <ul>
+        @for (entry of historyEntries(); track entry.key) {
+          <li>
+            <button
+              type="button"
+              class="history-entry"
+              [disabled]="entry.mode === 'ai' && !aiEnabled()"
+              [title]="
+                entry.mode === 'ai' && !aiEnabled()
+                  ? 'AI 找站当前未启用'
+                  : entry.text
+              "
+              (click)="searchAgain.emit(entry)"
+            >
+              <span class="history-info">
+                <strong>{{ entry.text }}</strong>
+                <small
+                  >{{ entry.mode === 'ai' ? 'AI 找站' : '站内' }} ·
+                  {{ historyLabel(entry.at) }}</small
+                >
+              </span>
+              <span class="history-count">{{ entry.count }} 次</span>
+            </button>
+          </li>
+        } @empty {
+          <li><p class="empty">暂无历史检索，搜索后会记录在当前浏览器。</p></li>
+        }
+      </ul>
+    </div>
+  </section>
 </div>

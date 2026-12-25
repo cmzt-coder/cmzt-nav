@@ -6,6 +6,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openAdminStore } from './lib/admin-store.mjs'
 import { createApi, sendJson } from './lib/admin-http.mjs'
+import { createAi } from './lib/ai.mjs'
 
 const host = '127.0.0.1'
 const port = Number(process.env.NAV3_PORT || 7003)
@@ -51,7 +52,7 @@ if (!existsSync(indexPath)) {
 }
 
 const store = openAdminStore(stateFolder, join(project, 'data'))
-const api = createApi(store, origin)
+const api = createApi(store, origin, createAi(store, stateFolder))
 const safetyWorker = new URL('../node_modules/@angular/service-worker/safety-worker.js', import.meta.url)
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -126,7 +127,7 @@ const server = createServer((request, response) => {
 
   const admin = /^\/admin(?:\/|$)/.test(pathname)
   if (admin) {
-    if (!/^\/admin(?:\/(?:login|directory|settings|pins))?\/?$/.test(pathname)) {
+    if (!/^\/admin(?:\/(?:login|directory|settings|pins|ai))?\/?$/.test(pathname)) {
       response.writeHead(404).end('Not Found')
       return
     }

@@ -92,6 +92,12 @@ class ApiError extends Error {
   }
 }
 
+interface AiConfig {
+  enabled: boolean
+  model: string
+  keyConfigured: boolean
+}
+
 async function api<T>(path: string, body?: object): Promise<T> {
   const response = await fetch(`/api/admin/${path}`, {
     cache: 'no-store',
@@ -248,6 +254,9 @@ export class AdminComponent implements OnInit {
   tablePage = 1
   pinTablePage = 1
   page = 'directory'
+  aiForm?: AiConfig & { apiKey: string }
+  aiClearConfirm = false
+  private aiReadVersion = 0
   pending = false
   loading = true
   error = ''
@@ -267,12 +276,19 @@ export class AdminComponent implements OnInit {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const page = params.get('page')
       this.page =
-        page === 'settings' || page === 'pins' || page === 'login'
+        page === 'settings' ||
+        page === 'pins' ||
+        page === 'login' ||
+        page === 'ai'
           ? page
           : 'directory'
       this.editor = null
       this.pinDraft = null
       this.notice = ''
+      this.aiReadVersion++
+      this.aiForm = undefined
+      this.aiClearConfirm = false
+      if (this.page === 'ai' && this.state()) void this.loadAi()
     })
   }
 
@@ -287,10 +303,62 @@ export class AdminComponent implements OnInit {
       this.install(await api<State>('state'), this.selection())
       this.editor = null
       if (this.page === 'login') this.afterLogin()
+      if (this.page === 'ai') await this.loadAi()
     } catch (error) {
       this.handleError(error)
     } finally {
       this.loading = false
+    }
+  }
+
+  private async loadAi() {
+    const version = ++this.aiReadVersion
+    this.aiForm = undefined
+    this.aiClearConfirm = false
+    try {
+      const config = await api<AiConfig>('ai')
+      if (version === this.aiReadVersion)
+        this.aiForm = { ...config, apiKey: '' }
+    } catch (error) {
+      if (version === this.aiReadVersion) this.handleError(error)
+    }
+  }
+
+  async updateAi(action: 'save' | 'test' | 'clear') {
+    const form = this.aiForm
+    if (!form || this.pending || this.loading) return
+    if (action === 'clear' && !this.aiClearConfirm) return
+    this.pending = true
+    this.error = ''
+    this.notice = ''
+    const version = this.aiReadVersion
+    try {
+      if (action === 'test') {
+        await api('ai/test', { model: form.model, apiKey: form.apiKey })
+        if (version === this.aiReadVersion) {
+          this.notice =
+            '凭据可用，且模型 ID 存在。未保存配置，也未测试生成回答。'
+        }
+      } else {
+        const config = await api<AiConfig>(
+          'ai',
+          action === 'clear'
+            ? { clearKey: true }
+            : { model: form.model, enabled: form.enabled, apiKey: form.apiKey },
+        )
+        if (version === this.aiReadVersion) {
+          this.aiForm = { ...config, apiKey: '' }
+          this.aiClearConfirm = false
+          this.notice =
+            action === 'clear'
+              ? 'API Key 已清除，AI 已停用。'
+              : '已保存。新请求立即使用这份配置；刷新前台可更新入口显示。'
+        }
+      }
+    } catch (error) {
+      if (version === this.aiReadVersion) this.handleError(error)
+    } finally {
+      this.pending = false
     }
   }
 
@@ -347,7 +415,10 @@ export class AdminComponent implements OnInit {
 
   private afterLogin() {
     const next = this.route.snapshot.queryParamMap.get('next')
-    const page = next === 'settings' || next === 'pins' ? next : 'directory'
+    const page =
+      next === 'settings' || next === 'pins' || next === 'ai'
+        ? next
+        : 'directory'
     void this.router.navigate(['/admin', page], { replaceUrl: true })
   }
 

@@ -38,7 +38,10 @@ export const websiteCount = signal(initialWebsiteCount)
 
 export const navs = signal<INavProps[]>(directory as INavProps[])
 
+export const aiEnabled = signal(false)
+
 export interface VisitorSite {
+  aiEnabled?: boolean
   directory: INavProps[]
   websiteCount: number
   settings: ISettings
@@ -50,6 +53,7 @@ export function applyVisitorSite(site: VisitorSite) {
   search.set(site.search)
   navs.set(site.directory)
   websiteCount.set(site.websiteCount)
+  aiEnabled.set(site.aiEnabled === true)
 }
 
 export const component = signal<IComponentProps>(componentJson)

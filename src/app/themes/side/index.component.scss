@@ -1,8 +1,42 @@
+// 只雾化 Side 的首页卡片和快捷站点，不盖住搜索框、侧栏或目录。
+:host {
+  --cmzt-side-result-limit: min(60dvh, 480px);
+  --home-veil: #f0f2f5;
+}
+:host-context(.dark-container) {
+  --home-veil: #161a23;
+}
+.home-widget-band {
+  position: relative;
+  &.search-focused::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 100%;
+    background: color-mix(in srgb, var(--home-veil) 72%, transparent);
+    backdrop-filter: blur(7px) saturate(0.65);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 10px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+  }
+}
+
 .mobile-brand {
   display: none;
 }
 
 @media (max-width: 768px) {
+  :host {
+    --cmzt-side-result-limit: clamp(120px, calc(100dvh - 164px), 520px);
+  }
+  .home-widget-band.search-focused::after {
+    height: min(100%, calc(var(--cmzt-side-result-limit) + 72px));
+  }
   .mobile-brand {
     display: grid;
     padding-inline: 58px;

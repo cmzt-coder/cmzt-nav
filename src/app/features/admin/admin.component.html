@@ -68,6 +68,12 @@
           ariaCurrentWhenActive="page"
           >站点设置</a
         >
+        <a
+          routerLink="/admin/ai"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >AI 模型</a
+        >
       </nav>
       <div class="account">
         <a href="/#/">查看站点</a
@@ -89,7 +95,9 @@
               ? '首页置顶'
               : page === 'settings'
                 ? '站点设置'
-                : '目录管理'
+                : page === 'ai'
+                  ? 'AI 模型'
+                  : '目录管理'
           }}
         </h1>
         <button
@@ -485,6 +493,126 @@
               </button>
             </form>
           </div>
+        }
+      } @else if (page === 'ai') {
+        @if (aiForm; as config) {
+          <form
+            nz-form
+            nzLayout="vertical"
+            class="panel settings-panel ai-settings"
+            (ngSubmit)="updateAi('save')"
+          >
+            <h2>DeepSeek</h2>
+            <p class="muted">
+              前台访客无需登录。启用后，主动提交的问题将发给 DeepSeek，可能产生
+              API 费用。
+            </p>
+            <fieldset [disabled]="loading || pending" class="ai-fields">
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  name="ai-enabled"
+                  [(ngModel)]="config.enabled"
+                />
+                启用前台 AI 找站</label
+              >
+              <label for="ai-model">模型 ID</label>
+              <input
+                nz-input
+                id="ai-model"
+                name="model"
+                [(ngModel)]="config.model"
+                maxlength="80"
+                required
+                spellcheck="false"
+              />
+              <label for="ai-key"
+                >API Key ·
+                {{ config.keyConfigured ? '已配置' : '未配置' }}</label
+              >
+              <input
+                nz-input
+                id="ai-key"
+                name="ai-key"
+                type="password"
+                [(ngModel)]="config.apiKey"
+                maxlength="256"
+                autocomplete="new-password"
+                [placeholder]="
+                  config.keyConfigured
+                    ? '留空保留原 Key'
+                    : '输入 DeepSeek API Key'
+                "
+              />
+              <p class="muted ai-hint">
+                密钥只保存在本地服务端。测试使用当前表单的模型和密钥，只检查是否可访问模型列表。
+              </p>
+              <div class="ai-actions">
+                <button
+                  nz-button
+                  type="submit"
+                  nzType="primary"
+                  [disabled]="
+                    !config.model.trim() ||
+                    (config.enabled &&
+                      !config.apiKey.trim() &&
+                      !config.keyConfigured)
+                  "
+                >
+                  保存
+                </button>
+                <button
+                  nz-button
+                  type="button"
+                  (click)="updateAi('test')"
+                  [disabled]="
+                    !config.model.trim() ||
+                    (!config.apiKey.trim() && !config.keyConfigured)
+                  "
+                >
+                  测试连接
+                </button>
+                @if (config.keyConfigured && !aiClearConfirm) {
+                  <button
+                    nz-button
+                    nzDanger
+                    type="button"
+                    (click)="aiClearConfirm = true"
+                  >
+                    清除 API Key
+                  </button>
+                }
+              </div>
+              @if (aiClearConfirm) {
+                <div
+                  class="ai-confirm"
+                  role="group"
+                  aria-label="确认清除 API Key"
+                >
+                  <p>清除后会停用前台 AI。重新启用时需要输入 Key。</p>
+                  <div class="ai-actions">
+                    <button
+                      nz-button
+                      nzDanger
+                      type="button"
+                      (click)="updateAi('clear')"
+                    >
+                      确认清除并停用
+                    </button>
+                    <button
+                      nz-button
+                      type="button"
+                      (click)="aiClearConfirm = false"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+              }
+            </fieldset>
+          </form>
+        } @else if (!error) {
+          <p role="status">正在读取 AI 配置…</p>
         }
       } @else if (settingsForm; as config) {
         <form

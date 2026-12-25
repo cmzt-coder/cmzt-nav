@@ -4,11 +4,18 @@ import {
   ElementRef,
   computed,
   inject,
+  output,
   signal,
   viewChild,
 } from '@angular/core'
 import { WeatherCardComponent } from './weather-card.component'
-import { navs } from '@/core/store'
+import { SearchHistory } from '@/features/search/search/search-history.service'
+import {
+  type SearchEntry,
+  type SearchOrder,
+  sortSearchHistory,
+} from '@/features/search/search/search-history'
+import { aiEnabled, navs } from '@/core/store'
 import { SiteVisitsService, siteUrl } from '@/core/services/site-visits'
 import {
   chinaOffset,
@@ -86,6 +93,36 @@ function readAnniversaries(): Anniversary[] {
 })
 export class HomeWidgetsComponent {
   private readonly visits = inject(SiteVisitsService)
+  private readonly searchHistory = inject(SearchHistory)
+  private readonly historyList =
+    viewChild<ElementRef<HTMLElement>>('historyList')
+  readonly searchAgain = output<SearchEntry>()
+  readonly aiEnabled = aiEnabled
+  readonly historyOrder = signal<SearchOrder>('recent')
+  readonly historyEntries = computed(() =>
+    sortSearchHistory(this.searchHistory.entries(), this.historyOrder()),
+  )
+  private readonly historyTime = new Intl.DateTimeFormat('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+  private readonly historyDate = new Intl.DateTimeFormat('zh-CN', {
+    month: 'numeric',
+    day: 'numeric',
+  })
+
+  changeHistoryOrder(order: SearchOrder) {
+    this.historyOrder.set(order)
+    const element = this.historyList()?.nativeElement
+    if (element) element.scrollTop = 0
+  }
+
+  historyLabel(at: number) {
+    const sameDay =
+      new Date(at).toDateString() === new Date(this.clock()).toDateString()
+    return `${sameDay ? '今天' : this.historyDate.format(at)} ${this.historyTime.format(at)}`
+  }
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet')
   private readonly birthdayList =
     viewChild<ElementRef<HTMLElement>>('birthdayList')

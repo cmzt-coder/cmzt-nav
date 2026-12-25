@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CMZT · 检索体验改版 · 静态原型</title>
+    <link rel="icon" href="../public/brand/index/favicon.svg" />
+    <link rel="stylesheet" href="home-widget-assets/layout-widgets.css" />
+    <link rel="stylesheet" href="home-widget-assets/home-layout.css" />
+    <link rel="stylesheet" href="home-widget-assets/home-weather.css" />
+    <link rel="stylesheet" href="ai-themes.css" />
+    <link rel="stylesheet" href="search-refresh.css" />
+  </head>
+  <body class="collapsed" data-layout="side">
+    <aside class="sidebar" id="sidebar">
+      <button
+        class="brand-button"
+        id="collapse"
+        aria-label="展开侧栏"
+        aria-expanded="false"
+      >
+        <img
+          class="brand-horizontal"
+          src="../public/brand/index/horizontal-light.svg"
+          alt="CMZT"
+        /><img
+          class="brand-symbol"
+          src="../public/brand/index/symbol-light.svg"
+          alt="CMZT"
+        />
+      </button>
+      <nav id="categories" aria-label="站点分类"></nav>
+    </aside>
+    <button class="scrim" id="scrim" aria-label="关闭目录" hidden></button>
+    <main class="page">
+      <header class="preview-bar">
+        <button id="mobile-menu" aria-label="打开目录" aria-expanded="false">
+          ☰
+        </button>
+        <span class="edition">CMZT <i>/</i> 改版预览</span>
+        <div class="layouts" role="group" aria-label="预览主题">
+          <button data-layout-choice="side" aria-pressed="true">Side</button
+          ><button data-layout-choice="shortcut" aria-pressed="false">
+            Shortcut
+          </button>
+        </div>
+        <button id="scheme" aria-label="切换深浅色"></button>
+      </header>
+      <header class="clock-head">
+        <time id="clock"></time>
+        <p id="date-label"></p>
+      </header>
+      <div class="finder">
+        <img
+          id="search-brand"
+          src="../public/brand/index/horizontal-light.svg"
+          alt="CMZT"
+        />
+        <form class="query-bar" role="search">
+          <button
+            id="keyword"
+            type="submit"
+            aria-label="普通站内搜索"
+            aria-controls="answer"
+            title="站内搜索 · Enter"
+          >
+            <img src="icons/actions/search.svg" alt="" />
+          </button>
+          <input
+            id="question"
+            type="search"
+            required
+            maxlength="120"
+            aria-label="搜索站点或描述你的需求"
+            placeholder="搜索站点，或描述你的需求…"
+            autocomplete="off"
+          />
+          <button
+            id="ai-go"
+            type="button"
+            aria-controls="answer"
+            title="AI 找站 · ⌘/Ctrl + Enter"
+          >
+            <b aria-hidden="true">✧</b> AI 找站
+          </button>
+        </form>
+        <div class="ideas">
+          <span>试着问</span><button data-example="flow">协作画流程图</button
+          ><button data-example="image">压缩图片</button
+          ><button data-example="none">观星地图</button>
+        </div>
+        <section
+          class="answer-panel"
+          id="answer"
+          aria-labelledby="answer-title"
+          hidden
+        >
+          <header class="answer-head">
+            <div class="answer-identity">
+              <span class="answer-spark" aria-hidden="true">✦</span>
+              <div class="answer-heading">
+                <small id="eyebrow"></small>
+                <h2 id="answer-title" tabindex="-1"></h2>
+              </div>
+            </div>
+            <button id="dismiss" aria-label="关闭搜索结果">×</button>
+          </header>
+          <div class="result-scroll" tabindex="0" aria-label="检索结果内容">
+            <div class="result-toolbar">
+              <div class="modes" role="group" aria-label="结果范围">
+                <button data-mode="ai">本站推荐</button
+                ><button data-mode="web">AI 问答</button>
+              </div>
+              <small id="match-count" aria-live="polite"></small>
+            </div>
+            <div id="matches" aria-live="polite"></div>
+            <div class="handoff">
+              <span>静态示例 · 不调用模型</span
+              ><a
+                id="doubao"
+                href="https://www.doubao.com/chat/"
+                target="_blank"
+                rel="noopener noreferrer"
+                ><img class="copy-icon" src="icons/actions/copy.svg" alt="" />
+                复制问题并打开豆包 ↗</a
+              >
+            </div>
+            <small id="notice" role="status"></small
+            ><label id="manual" hidden
+              >未能自动复制，请手动复制后粘贴到豆包：<textarea
+                id="copy-text"
+                readonly
+              ></textarea>
+            </label>
+          </div>
+        </section>
+      </div>
+      <div class="shortcut-home">
+        <nav class="tiles" aria-label="快捷站点"></nav>
+        <nav class="dock" aria-label="底部 Dock"></nav>
+      </div>
+      <div class="page-content">
+        <div class="home-widget-band">
+          <div class="widgets">
+            <div class="cards">
+              <section class="calendar" aria-labelledby="calendar-title">
+                <div class="top">
+                  <h2>
+                    <button id="calendar-title">
+                      日历 <small id="mode"></small> ⌄
+                    </button>
+                  </h2>
+                  <div class="controls">
+                    <button id="prev">‹</button><button id="reset">今天</button
+                    ><button id="next">›</button>
+                  </div>
+                </div>
+                <div
+                  id="viewport"
+                  tabindex="0"
+                  aria-label="日历内容，可用左右方向键翻页"
+                >
+                  <div id="sheet" aria-live="polite"></div>
+                </div>
+              </section>
+              <section aria-labelledby="rank-title">
+                <div class="top">
+                  <h2 id="rank-title">热门站点</h2>
+                  <div class="switch" aria-label="统计周期" role="group">
+                    <button data-period="0" aria-pressed="true">近 7 天</button
+                    ><button data-period="1" aria-pressed="false">累计</button>
+                  </div>
+                </div>
+                <div class="legend">
+                  <span>当前浏览器 · 示例</span><span>打开次数</span>
+                </div>
+                <ol id="popular-list" aria-live="polite"></ol>
+              </section>
+              <section class="anniversaries" aria-labelledby="birthday-title">
+                <div class="top">
+                  <h2 id="birthday-title">纪念日</h2>
+                  <button
+                    id="birthday-manage"
+                    aria-expanded="false"
+                    aria-controls="birthday-panel"
+                  >
+                    管理纪念日
+                  </button>
+                </div>
+                <div class="birthday-content">
+                  <div class="birthday-panel" id="birthday-panel" hidden>
+                    <p class="muted">
+                      每年按农历普通月过一次。三十遇小月按二十九过。
+                    </p>
+                    <form id="birthday-form">
+                      <label
+                        >纪念日名称<input
+                          id="birthday-name"
+                          required
+                          maxlength="48"
+                          placeholder="例如：张三生日" /></label
+                      ><label
+                        >农历月份<select id="birthday-month"></select></label
+                      ><label>日期<select id="birthday-day"></select></label
+                      ><button class="birthday-save" type="submit">添加</button
+                      ><button id="birthday-cancel" type="button" hidden>
+                        取消编辑
+                      </button>
+                    </form>
+                  </div>
+                  <small id="birthday-status" role="status"></small>
+                  <div
+                    class="birthday-list"
+                    id="birthday-list"
+                    role="region"
+                    aria-label="纪念日列表"
+                    tabindex="0"
+                  ></div>
+                </div>
+              </section>
+              <section class="weather" aria-labelledby="weather-title">
+                <div class="top">
+                  <h2 id="weather-title">天气</h2>
+                  <span class="weather-location">上海市 · 浦东新区</span>
+                </div>
+                <div class="weather-body">
+                  <div class="weather-now">
+                    <div><strong>6°</strong><span>阴</span></div>
+                    <span class="weather-icon" aria-hidden="true">☁️</span>
+                  </div>
+                  <p class="weather-range">最高 8° · 最低 2°</p>
+                  <div
+                    class="weather-forecast"
+                    id="weather-forecast"
+                    role="list"
+                    aria-label="未来三天预报"
+                  ></div>
+                </div>
+                <small class="weather-note">示例数据 · °C</small>
+              </section>
+              <section class="history" aria-labelledby="history-title">
+                <div class="top">
+                  <h2 id="history-title">历史检索</h2>
+                  <div class="switch" role="group" aria-label="历史检索排序">
+                    <button data-order="recent" aria-pressed="true">最近</button
+                    ><button data-order="count" aria-pressed="false">
+                      次数
+                    </button>
+                  </div>
+                </div>
+                <div class="legend">
+                  <span id="history-total">最近 10 条 · 示例</span
+                  ><span>检索次数</span>
+                </div>
+                <div
+                  id="history-viewport"
+                  role="region"
+                  aria-label="历史检索列表，显示五条，可滚动查看更多"
+                  tabindex="0"
+                >
+                  <ol id="history-list"></ol>
+                </div>
+              </section>
+            </div>
+          </div>
+          <nav class="quick-links" aria-label="快捷站点">
+            <a
+              href="https://www.notion.so/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><img src="home-widget-assets/notion.ico" alt="" />Notion</a
+            ><a
+              href="https://www.figma.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><img src="home-widget-assets/figma.ico" alt="" />Figma</a
+            ><a
+              href="https://developer.mozilla.org/zh-CN/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><img src="home-widget-assets/mdn.png" alt="" />MDN</a
+            ><a
+              href="https://www.bilibili.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><img src="home-widget-assets/bilibili.ico" alt="" />哔哩哔哩</a
+            >
+          </nav>
+        </div>
+        <div
+          class="directory-tabs"
+          id="directory-tabs"
+          aria-label="子分组"
+        ></div>
+        <div id="directory"></div>
+        <footer class="preview-note">
+          CMZT · 首页交互预览，所有内容均为示例
+        </footer>
+      </div>
+    </main>
+    <script src="home-widget-assets/solar-terms.js"></script>
+    <script src="home-widget-assets/lunar-months.js"></script>
+    <script src="home-widget-assets/calendar.js"></script>
+    <script src="home-widget-assets/anniversaries.js"></script>
+    <script src="home-widget-assets/home-weather.js"></script>
+    <script id="layout-data" type="application/json">
+      [
+        {
+          "title": "工具箱",
+          "icon": "icons/categories/tools.svg",
+          "nav": [
+            {
+              "title": "浏览器",
+              "nav": [
+                {
+                  "title": "浏览器",
+                  "nav": [
+                    {
+                      "name": "Chrome",
+                      "url": "https://www.google.com/chrome/",
+                      "desc": "Google 浏览器"
+                    },
+                    {
+                      "name": "Firefox",
+                      "url": "https://www.mozilla.org/firefox/",
+                      "desc": "Mozilla 浏览器"
+                    },
+                    {
+                      "name": "Brave",
+                      "url": "https://brave.com/",
+                      "desc": "注重隐私的浏览器"
+                    },
+                    {
+                      "name": "Edge",
+                      "url": "https://www.microsoft.com/edge",
+                      "desc": "Microsoft 浏览器"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "学习资源",
+          "icon": "icons/categories/learn.svg",
+          "nav": [
+            {
+              "title": "开发文档",
+              "nav": [
+                {
+                  "title": "开发文档",
+                  "nav": [
+                    {
+                      "name": "MDN",
+                      "url": "https://developer.mozilla.org/",
+                      "desc": "Web 开发文档"
+                    },
+                    {
+                      "name": "TypeScript",
+                      "url": "https://www.typescriptlang.org/docs/",
+                      "desc": "TypeScript 使用指南"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "设计灵感",
+          "icon": "icons/categories/web.svg",
+          "nav": [
+            {
+              "title": "设计工具",
+              "nav": [
+                {
+                  "title": "设计工具",
+                  "nav": [
+                    {
+                      "name": "Figma",
+                      "url": "https://www.figma.com/",
+                      "desc": "界面设计与协作"
+                    },
+                    {
+                      "name": "Penpot",
+                      "url": "https://penpot.app/",
+                      "desc": "开源设计工具"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    </script>
+    <script src="search-refresh.js"></script>
+  </body>
+</html>

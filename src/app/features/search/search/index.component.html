@@ -28,7 +28,8 @@
         [(ngModel)]="keyword"
         autofocus
         id="search-engine-input"
-        (keyup)="onKey($event)"
+        (ngModelChange)="onEdit()"
+        (keydown)="onKey($event)"
         autocomplete="off"
         #input
       />
@@ -63,6 +64,19 @@
     </ng-template>
 
     <ng-template #suffixIcon>
+      @if (aiEnabled()) {
+        <button
+          type="button"
+          class="ai-action ai-trigger"
+          #aiButton
+          (click)="startAi()"
+          [attr.aria-expanded]="ai.open()"
+          aria-controls="ai-results"
+          title="AI 找站 · ⌘ / Ctrl + Enter"
+        >
+          <span aria-hidden="true">✧</span> AI 找站
+        </button>
+      }
       <button
         type="button"
         class="search-icon dark-text"
@@ -113,4 +127,147 @@
       </nz-select>
     </ng-template>
   </div>
+  @if (aiEnabled()) {
+    @if (aiInputError) {
+      <p class="ai-validation" role="alert">{{ aiInputError }}</p>
+    }
+    @if (ai.open()) {
+      <section
+        id="ai-results"
+        class="ai-panel"
+        [class.ai-shortcut]="aiLayout === 'overlay'"
+        aria-labelledby="ai-title"
+      >
+        <header class="ai-head">
+          <div class="ai-identity">
+            <span class="ai-spark" aria-hidden="true">✦</span>
+            <div class="ai-heading">
+              <small>AI 找站 · DeepSeek</small>
+              <h2 id="ai-title" tabindex="-1" #aiHeading>
+                {{ ai.question() }}
+              </h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="ai-close"
+            aria-label="关闭 AI 结果"
+            (click)="closeAi()"
+          >
+            ×
+          </button>
+        </header>
+        <div
+          class="ai-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="检索结果内容"
+        >
+          @let result = ai.results()[ai.mode()];
+          <div class="ai-toolbar">
+            <div class="ai-modes" role="group" aria-label="AI 结果类型">
+              <button
+                type="button"
+                class="ai-action"
+                [attr.aria-pressed]="ai.mode() === 'recommend'"
+                (click)="ai.select('recommend')"
+              >
+                本站推荐
+              </button>
+              <button
+                type="button"
+                class="ai-action"
+                [attr.aria-pressed]="ai.mode() === 'answer'"
+                (click)="ai.select('answer')"
+              >
+                AI 问答
+              </button>
+            </div>
+            <small class="ai-summary" aria-live="polite">
+              @if (ai.mode() === 'answer') {
+                不联网 · 请自行核实
+              } @else if (result && 'recommendations' in result) {
+                {{ result.recommendations.length }} 个站点 · 来自本站目录
+              }
+            </small>
+          </div>
+          <div aria-live="polite" class="ai-content">
+            @if (result) {
+              @if ('loading' in result) {
+                <p class="ai-state">正在生成，请稍候…</p>
+              } @else if ('error' in result) {
+                <p class="ai-state">{{ result.error }}</p>
+                <button type="button" class="ai-action" (click)="ai.retry()">
+                  重试
+                </button>
+              } @else if ('recommendations' in result) {
+                @if (result.recommendations.length) {
+                  <div class="ai-grid">
+                    @for (site of result.recommendations; track site.url) {
+                      <a
+                        class="ai-site"
+                        [href]="site.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        (click)="recordRecommendation(site.url, $event)"
+                        (auxclick)="recordRecommendation(site.url, $event)"
+                      >
+                        <span class="ai-mark" aria-hidden="true">
+                          @if (recommendationIcon(site.url); as icon) {
+                            <app-logo
+                              [src]="icon"
+                              [name]="site.name"
+                              [size]="20"
+                              [radius]="4"
+                            />
+                          } @else {
+                            {{ site.name.slice(0, 1).toUpperCase() }}
+                          }
+                        </span>
+                        <span class="ai-info">
+                          <strong>{{ site.name }}</strong>
+                          <small>{{ site.category }}</small>
+                          <span>{{ site.reason }}</span>
+                        </span>
+                        <span class="ai-link-arrow" aria-hidden="true">↗</span>
+                      </a>
+                    }
+                  </div>
+                } @else {
+                  <p class="ai-state">
+                    本站目录没有合适的推荐。可以换个问法，或切到「AI 问答」。
+                  </p>
+                }
+              } @else {
+                <p class="ai-state ai-answer">{{ result.answer }}</p>
+              }
+            }
+          </div>
+          <footer class="ai-handoff">
+            <div class="ai-handoff-bar">
+              <span>豆包为外部服务</span>
+              <a
+                href="https://www.doubao.com/chat/"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="copyAiQuestion()"
+                ><cmzt-icon name="copy" /> 复制问题并打开豆包 ↗</a
+              >
+            </div>
+            <p class="ai-muted" role="status">{{ aiCopyStatus }}</p>
+            @if (aiManualText) {
+              <label
+                >无法自动复制，请手动复制后粘贴到豆包：<textarea
+                  #aiManual
+                  readonly
+                  rows="3"
+                  [value]="aiManualText"
+                ></textarea>
+              </label>
+            }
+          </footer>
+        </div>
+      </section>
+    }
+  }
 </div>

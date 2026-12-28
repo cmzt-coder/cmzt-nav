@@ -27,7 +27,7 @@ nav3-dev/
 │   ├── app/
 │   │   ├── app.component.* / app.config.ts / app.routes.ts
 │   │   ├── core/            # 状态与设施：constants、locale、services、store、types、utils
-│   │   ├── shared/          # 通用 UI：cmzt-icon、logo、footer、fixbar、no-data、pipes 等
+│   │   ├── shared/          # 通用 UI：cmzt-icon、logo、fixbar、no-data、pipes 等
 │   │   ├── features/
 │   │   │   ├── directory/   # 目录浏览：sidebar、class-tabs、breadcrumb
 │   │   │   ├── navigation/  # 网站列表：card、web-list、tag-list

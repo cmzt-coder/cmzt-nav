@@ -30,34 +30,21 @@ import { SearchHistory } from './search-history.service'
 import type { SearchEntry } from './search-history'
 import type { ISearchItemProps } from '@/core/types'
 import { SearchType } from './types'
-import { $t } from '@/core/locale'
-import { NzInputModule } from 'ng-zorro-antd/input'
-import { NzPopoverModule } from 'ng-zorro-antd/popover'
-import { NzSelectModule } from 'ng-zorro-antd/select'
 import { LogoComponent } from '@/shared/logo/logo.component'
 import event from '@/core/utils/mitt'
 
 @Component({
   standalone: true,
-  imports: [
-    CmztIconComponent,
-    FormsModule,
-    CommonModule,
-    NzInputModule,
-    NzPopoverModule,
-    LogoComponent,
-    NzSelectModule,
-  ],
+  imports: [CmztIconComponent, FormsModule, CommonModule, LogoComponent],
   selector: 'app-search',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
 })
 export class SearchComponent {
   @ViewChild('input', { static: false }) input!: ElementRef
-  @Input() size: 'small' | 'default' | 'large' = 'large'
   @Input() showLogo = true
-  @Input() hideLogoOnMobile = false
   @Input() aiLayout: 'side' | 'overlay' = 'side'
+  @ViewChild('engineButton') engineButton?: ElementRef<HTMLButtonElement>
   @ViewChild('aiButton') aiButton?: ElementRef<HTMLButtonElement>
   @ViewChild('aiHeading') aiHeading?: ElementRef<HTMLElement>
   @ViewChild('aiManual') aiManual?: ElementRef<HTMLTextAreaElement>
@@ -86,6 +73,7 @@ export class SearchComponent {
   private readonly host = inject(ElementRef<HTMLElement>)
   private aiTrigger: HTMLInputElement | HTMLButtonElement | undefined
   private destroyed = false
+  engineOpen = false
   aiInputError = ''
   aiCopyStatus = ''
   aiManualText = ''
@@ -97,8 +85,6 @@ export class SearchComponent {
     this.isDark = dark as boolean
   }
 
-  readonly $t = $t
-  readonly SearchType = SearchType
   readonly searchEngineList: ISearchItemProps[] = search().list.filter(
     (item) => !item.blocked,
   )
@@ -119,13 +105,17 @@ export class SearchComponent {
     }
     event.on('EVENT_DARK', this.onDark)
     if (this.ai.open()) this.keyword = this.ai.question()
-    this.activatedRoute.queryParamMap.pipe(pairwise(), takeUntilDestroyed()).subscribe(([previous, current]) => {
-      if (previous.get('q') !== current.get('q')) this.keyword = current.get('q') ?? ''
-      if (previous.get('type') !== current.get('type')) {
-        const type = Number(current.get('type'))
-        this.searchTypeValue = type && type !== SearchType.Id ? type : SearchType.All
-      }
-    })
+    this.activatedRoute.queryParamMap
+      .pipe(pairwise(), takeUntilDestroyed())
+      .subscribe(([previous, current]) => {
+        if (previous.get('q') !== current.get('q'))
+          this.keyword = current.get('q') ?? ''
+        if (previous.get('type') !== current.get('type')) {
+          const type = Number(current.get('type'))
+          this.searchTypeValue =
+            type && type !== SearchType.Id ? type : SearchType.All
+        }
+      })
   }
 
   get logoImage() {
@@ -145,18 +135,32 @@ export class SearchComponent {
     }
   }
 
-  onSelectChange() {
-    this.inputFocus()
+  clickEngineItem(engine: ISearchItemProps) {
+    this.currentEngine = engine
+    this.engineOpen = false
+    setDefaultSearchEngine(engine)
+    this.input?.nativeElement.focus({ preventScroll: true })
   }
 
-  clickEngineItem(index: number) {
-    document.body.click()
-    this.currentEngine = this.searchEngineList[index]
-    this.inputFocus()
-    setDefaultSearchEngine(this.currentEngine)
+  @HostListener('document:keydown', ['$event'])
+  onFocusShortcut(event: KeyboardEvent) {
+    if (
+      !(event.metaKey || event.ctrlKey) ||
+      event.altKey ||
+      event.shiftKey ||
+      event.key.toLowerCase() !== 'k' ||
+      event.isComposing ||
+      !this.input
+    )
+      return
+    event.preventDefault()
+    this.engineOpen = false
+    this.closeAi(false)
+    this.input.nativeElement.focus()
   }
 
   triggerSearch() {
+    this.engineOpen = false
     this.ai.open.set(false)
     this.aiInputError = ''
     if (this.currentEngine.url) {
@@ -177,7 +181,7 @@ export class SearchComponent {
       mode: 'site',
       filter: this.searchTypeValue,
     })
-    const { id, parent, ...params } = queryString()
+    const { id, parent, root, ...params } = queryString()
     void this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {
@@ -194,6 +198,7 @@ export class SearchComponent {
   }
 
   replaySearch(entry: SearchEntry) {
+    this.engineOpen = false
     this.keyword = entry.text
     this.host.nativeElement.scrollIntoView({ block: 'nearest' })
     if (entry.mode === 'ai') {
@@ -244,12 +249,14 @@ export class SearchComponent {
   }
 
   onEdit() {
+    this.engineOpen = false
     this.ai.open.set(false)
     this.aiInputError = ''
   }
 
   startAi(trigger?: HTMLInputElement | HTMLButtonElement) {
     if (!this.aiEnabled()) return
+    this.engineOpen = false
     const question = this.keyword?.trim() || ''
     if (!question || question.length > 500) {
       this.aiInputError = '请输入 1–500 个字符的问题。'
@@ -282,11 +289,12 @@ export class SearchComponent {
 
   @HostListener('document:keydown.escape', ['$event'])
   onEscape(event: Event) {
-    if (
-      this.ai.open() &&
-      event instanceof KeyboardEvent &&
-      !event.isComposing
-    ) {
+    if (!(event instanceof KeyboardEvent) || event.isComposing) return
+    if (this.engineOpen) {
+      event.preventDefault()
+      this.engineOpen = false
+      this.engineButton?.nativeElement.focus({ preventScroll: true })
+    } else if (this.ai.open()) {
       event.preventDefault()
       this.closeAi()
     }
@@ -294,6 +302,16 @@ export class SearchComponent {
 
   @HostListener('document:pointerdown', ['$event'])
   onSideOutsidePointer(event: PointerEvent) {
+    if (
+      this.engineOpen &&
+      event.target instanceof Element &&
+      !this.engineButton?.nativeElement.contains(event.target) &&
+      !this.host.nativeElement
+        .querySelector('.engine-main')
+        ?.contains(event.target)
+    ) {
+      this.engineOpen = false
+    }
     if (
       this.aiLayout !== 'side' ||
       !this.ai.open() ||

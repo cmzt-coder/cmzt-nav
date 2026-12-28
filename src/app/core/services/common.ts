@@ -7,7 +7,10 @@ import { Router, ActivatedRoute } from '@angular/router'
 import { navs, settings } from '@/core/store'
 import { fuzzySearch, getOverIndex } from '@/core/utils'
 import type { INavThreeProp } from '@/core/types'
-import { resolveSideCategory } from '@/features/directory/side-location'
+import {
+  resolveSideCategory,
+  resolveSideRoot,
+} from '@/features/directory/side-location'
 
 @Injectable({
   providedIn: 'root',
@@ -17,10 +20,19 @@ export class CommonService {
   readonly title = computed(() => settings().title.trim().split(/\s/)[0])
   readonly navs = navs
   readonly sideCategory = signal<ReturnType<typeof resolveSideCategory>>(null)
+  readonly sideRoot = signal<ReturnType<typeof resolveSideRoot>>(null)
   readonly searchKeyword = signal('')
-  readonly sideView = computed(() =>
-    this.searchKeyword() ? 'search' : this.sideCategory() ? 'category' : 'home',
-  )
+  readonly sideView = computed(() => {
+    if (this.searchKeyword()) return 'search'
+    if (this.sideRoot()) return 'overview'
+    return this.sideCategory() ? 'category' : 'home'
+  })
+  readonly activeSideRootId = computed(() => {
+    const view = this.sideView()
+    if (view === 'overview') return this.sideRoot()?.id ?? null
+    if (view === 'category') return this.sideCategory()?.root.id ?? null
+    return null
+  })
   readonly currentList = signal<INavThreeProp[]>([])
   overIndex = Number.MAX_SAFE_INTEGER
 
@@ -29,11 +41,15 @@ export class CommonService {
     private activatedRoute: ActivatedRoute,
   ) {
     this.activatedRoute.queryParamMap.subscribe((params) => {
-      const category = resolveSideCategory(
-        this.navs(),
-        params.get('id'),
-        params.get('parent'),
-      )
+      const root = resolveSideRoot(this.navs(), params.get('root'))
+      const category = root
+        ? null
+        : resolveSideCategory(
+            this.navs(),
+            params.get('id'),
+            params.get('parent'),
+          )
+      this.sideRoot.set(root)
       const keyword = params.get('q')?.trim() ?? ''
       this.sideCategory.set(category)
       this.searchKeyword.set(keyword)

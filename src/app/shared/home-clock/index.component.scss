@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  text-align: center;
+  color: var(--home-clock-text, #172033);
+}
+.datetime {
+  display: block;
+  font-size: clamp(46px, 6vw, 74px);
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.days {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  color: var(--home-clock-muted, #475569);
+  margin: 6px 0 20px;
+}

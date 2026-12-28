@@ -1,0 +1,11 @@
+@let now = clock();
+<time class="datetime"
+  >{{ now.hours }}:{{ now.minutes }}:{{ now.seconds }}</time
+>
+<div class="days">
+  <span
+    >{{ now.month }}{{ $t('_shortMonth') }}{{ now.date
+    }}{{ $t('_shortDay') }}</span
+  >
+  <span>{{ now.dayText }}</span>
+</div>

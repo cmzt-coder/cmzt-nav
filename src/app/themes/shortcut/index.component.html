@@ -12,31 +12,18 @@
       {{ settings.shortcutTitle }}
     </h1>
 
-    <div class="datetime">{{ hours }}:{{ minutes }}:{{ seconds }}</div>
-    <div class="days">
-      <span
-        >{{ month }}{{ $t('_shortMonth') }}{{ date }}{{ $t('_shortDay') }}</span
-      >
-      <span class="margin">{{ dayText }}</span>
-    </div>
+    <app-home-clock />
 
     <app-search [showLogo]="false" aiLayout="overlay" />
 
     <div class="flex1">
-      <app-web-list
-        size="large"
-        type="dock"
-        [dockCount]="settings.shortcutDockCount"
-      />
+      <app-web-list type="dock" [dockCount]="settings.shortcutDockCount" />
     </div>
 
-    <div class="dock" *ngIf="dockList.length">
-      <span
-        class="dock-box"
-        (mouseover)="handleMouseOver($event)"
-        (mouseleave)="handleMouseLeave($event)"
-      >
-        <div
+    <nav class="dock" aria-label="底部 Dock" *ngIf="dockList.length">
+      <div class="dock-box" (pointerleave)="hoveredDockIndex = null">
+        <button
+          type="button"
           *ngFor="
             let item of dockList;
             let idx = index;
@@ -45,21 +32,22 @@
           nz-tooltip
           [nzTooltipTitle]="item['__name__'] || item['name']"
           class="dock-item"
-          [attr.data-index]="idx"
+          [attr.aria-label]="item['__name__'] || item['name']"
+          [style.--dock-scale]="dockScale(idx)"
+          (pointerenter)="onDockPointer($event, idx)"
           (click)="jumpService.goUrl($event, item['url'], true)"
         >
           <app-logo
             style="display: block"
-            [attr.data-index]="idx"
             [src]="item['icon']"
             [name]="item['name']"
             [size]="0"
             [radius]="10"
           />
-        </div>
-      </span>
-    </div>
+        </button>
+      </div>
+    </nav>
   </div>
 </div>
 
-<app-fixbar currentTheme="Shortcut" [showTop]="false" />
+<app-fixbar currentTheme="Shortcut" />

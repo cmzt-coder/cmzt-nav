@@ -26,6 +26,13 @@ export function resolveSideCategory(
   return null
 }
 
+// 总览单独使用 root，旧版 id 深链接仍由原解析器处理。
+export function resolveSideRoot(tree: INavProps[], id: unknown) {
+  const numericId = parseId(id)
+  if (numericId === null) return null
+  return tree.find((root) => root.id === numericId) ?? null
+}
+
 function parseId(value: unknown) {
   if (
     typeof value !== 'number' &&

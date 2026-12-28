@@ -1,15 +1,11 @@
-<main class="main">
+<main class="main" [class.home-page]="commonService.sideView() === 'home'">
   <app-sidebar />
 
   <div class="inner-layout dark-bg">
-    <header class="mobile-brand cmzt-brand-slot dark-bg-gary">
-      <a
-        routerLink="/side"
-        [attr.aria-label]="$t('_home')"
-        class="cmzt-header-brand"
-      ></a>
-    </header>
-    @if (commonService.sideView() !== 'category') {
+    @if (
+      commonService.sideView() === 'home' ||
+      commonService.sideView() === 'search'
+    ) {
       @if (
         commonService.sideView() === 'home' &&
         commonService.settings().sideThemeImages.length
@@ -20,7 +16,14 @@
           [height]="commonService.settings().sideThemeHeight"
         />
       }
-      <app-search #homepageSearch [hideLogoOnMobile]="true" />
+      @if (commonService.sideView() === 'home') {
+        <app-home-clock />
+      }
+      <app-search
+        #homepageSearch
+        [showLogo]="commonService.sideView() !== 'home'"
+        [class.home-search]="commonService.sideView() === 'home'"
+      />
       @if (commonService.sideView() === 'home') {
         <div
           class="home-widget-band"
@@ -29,17 +32,28 @@
           "
           (focusin)="homepageSearch.closeAi(false)"
         >
-          <app-home-widgets
-            (searchAgain)="homepageSearch.replaySearch($event)"
-          />
-          <div class="px-2.5">
+          <section aria-labelledby="side-overview-title">
+            <h2
+              id="side-overview-title"
+              class="home-section-title dark-white-700"
+            >
+              今日概览
+            </h2>
+            <app-home-widgets
+              (searchAgain)="homepageSearch.replaySearch($event)"
+            />
+          </section>
+          <section aria-labelledby="side-pins-title">
+            <h2 id="side-pins-title" class="home-section-title dark-white-700">
+              置顶站点
+            </h2>
             <app-web-list
               [search]="false"
               [overflow]="true"
               [iconSize]="35"
               [max]="sidePinLimit"
             />
-          </div>
+          </section>
         </div>
       }
     }
@@ -47,94 +61,145 @@
     @if (commonService.sideView() !== 'home') {
       <section
         class="content"
+        [class.directory-overview]="commonService.sideView() === 'overview'"
         id="content"
         aria-labelledby="side-directory-title"
       >
-        <header class="directory-heading dark-border-color2">
-          @if (
-            commonService.sideView() === 'category' &&
-              commonService.sideCategory();
-            as location
-          ) {
+        @if (
+          commonService.sideView() === 'overview' && commonService.sideRoot();
+          as root
+        ) {
+          <header class="directory-heading dark-border-color2">
             <nav
               class="directory-breadcrumb dark-text"
               [attr.aria-label]="$t('_directory')"
             >
               <a routerLink="/side">{{ $t('_home') }}</a>
               <span aria-hidden="true">/</span>
-              {{ location.root.title }}
+              <span aria-current="page">{{ root.title }}</span>
             </nav>
             <h1 id="side-directory-title" tabindex="-1" class="dark-white-700">
-              {{ location.category.title }}
+              {{ root.title }}
             </h1>
+            <span class="directory-count">{{
+              $t('_subcategoryCount', { num: root.nav.length })
+            }}</span>
+          </header>
+          @if (root.nav.length) {
+            <ul class="subcategory-grid">
+              @for (card of overviewCards(); track card.id) {
+                <li>
+                  <a
+                    class="subcategory-card dark-white-700"
+                    routerLink="/side"
+                    [queryParams]="{ id: card.id, parent: root.id }"
+                  >
+                    <strong class="subcategory-title">
+                      <cmzt-icon name="folder" aria-hidden="true" />
+                      <span>{{ card.title }}</span>
+                    </strong>
+                    <span class="subcategory-summary">{{ card.summary }}</span>
+                    <span class="subcategory-meta">
+                      <span>{{ $t('_siteCount', { num: card.count }) }}</span>
+                      <cmzt-icon name="down" class="subcategory-arrow" aria-hidden="true" />
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
           } @else {
-            <h1 id="side-directory-title" class="dark-white-700">
-              {{ $t('_searchRes') }}
-            </h1>
+            <app-no-data />
           }
-          <span class="directory-count">{{
-            $t('_siteCount', { num: siteCount() })
-          }}</span>
-        </header>
-        <div
-          class="sticky top-0 left-0 z-10"
-          *ngIf="commonService.currentList().length > 1"
-        >
-          <app-class-tabs
-            [data]="commonService.currentList()"
-            [selectedGroupId]="
-              commonService.sideView() === 'category'
-                ? (commonService.sideCategory()?.groupId ?? null)
-                : null
-            "
-          />
-        </div>
-        <div class="box">
-          <div *ngIf="commonService.currentList().length > 0; else noData">
-            <div *ngFor="let item of commonService.currentList()">
-              <div class="nav-wrapper">
-                <app-toolbar-title
-                  [dataSource]="item"
-                  (onCollapse)="commonService.onCollapse(item)"
-                />
-
-                <div
-                  [class.hidden]="item['collapsed']"
-                  [ngClass]="{
-                    'grid gap-x-4 gap-y-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4':
-                      commonService.settings().sideCardStyle !== 'icon',
-                    'flex flex-wrap gap-x-6 gap-y-4':
-                      commonService.settings().sideCardStyle === 'icon',
-                    '2xl:grid-cols-6':
-                      commonService.settings().sideCardStyle === 'original' ||
-                      commonService.settings().sideCardStyle === 'example',
-                  }"
+        } @else {
+          <header class="directory-heading dark-border-color2">
+            @if (
+              commonService.sideView() === 'category' &&
+                commonService.sideCategory();
+              as location
+            ) {
+              <nav
+                class="directory-breadcrumb dark-text"
+                [attr.aria-label]="$t('_directory')"
+              >
+                <a routerLink="/side">{{ $t('_home') }}</a>
+                <span aria-hidden="true">/</span>
+                <a
+                  routerLink="/side"
+                  [queryParams]="{ root: location.root.id }"
+                  >{{ location.root.title }}</a
                 >
-                  <app-card
-                    *ngFor="
-                      let el of item.nav;
-                      trackBy: commonService.trackByItemWeb
-                    "
-                    [cardStyle]="commonService.settings().sideCardStyle"
-                    [dataSource]="el"
-                    class="column-border"
+              </nav>
+              <h1
+                id="side-directory-title"
+                tabindex="-1"
+                class="dark-white-700"
+              >
+                {{ location.category.title }}
+              </h1>
+            } @else {
+              <h1 id="side-directory-title" class="dark-white-700">
+                {{ $t('_searchRes') }}
+              </h1>
+            }
+            <span class="directory-count">{{
+              $t('_siteCount', { num: siteCount() })
+            }}</span>
+          </header>
+          <div
+            class="sticky top-0 left-0 z-10"
+            *ngIf="commonService.currentList().length > 1"
+          >
+            <app-class-tabs
+              [data]="commonService.currentList()"
+              [selectedGroupId]="
+                commonService.sideView() === 'category'
+                  ? (commonService.sideCategory()?.groupId ?? null)
+                  : null
+              "
+            />
+          </div>
+          <div class="box">
+            <div *ngIf="commonService.currentList().length > 0; else noData">
+              <div *ngFor="let item of commonService.currentList()">
+                <div class="nav-wrapper">
+                  <app-toolbar-title
+                    [dataSource]="item"
+                    (onCollapse)="commonService.onCollapse(item)"
                   />
+
+                  <div
+                    [class.hidden]="item['collapsed']"
+                    [ngClass]="{
+                      'grid gap-x-4 gap-y-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4':
+                        commonService.settings().sideCardStyle !== 'icon',
+                      'flex flex-wrap gap-x-6 gap-y-4':
+                        commonService.settings().sideCardStyle === 'icon',
+                      '2xl:grid-cols-6':
+                        commonService.settings().sideCardStyle === 'original' ||
+                        commonService.settings().sideCardStyle === 'example',
+                    }"
+                  >
+                    <app-card
+                      *ngFor="
+                        let el of item.nav;
+                        trackBy: commonService.trackByItemWeb
+                      "
+                      [cardStyle]="commonService.settings().sideCardStyle"
+                      [dataSource]="el"
+                      class="column-border"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <ng-template #noData>
-            <app-no-data />
-          </ng-template>
-        </div>
+            <ng-template #noData>
+              <app-no-data />
+            </ng-template>
+          </div>
+        }
       </section>
     }
-
-    <app-footer
-      className="side-footer"
-      [content]="commonService.settings().sideFooterHTML"
-    />
   </div>
 </main>
 

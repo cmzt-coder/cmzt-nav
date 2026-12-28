@@ -5,9 +5,7 @@
 import { CmztIconComponent } from '@/shared/cmzt-icon/index.component'
 import { Component, effect, HostListener } from '@angular/core'
 import { RouterLink } from '@angular/router'
-import type { INavProps } from '@/core/types'
 import { CommonModule } from '@angular/common'
-import { NzMenuModule } from 'ng-zorro-antd/menu'
 import { CommonService } from '@/core/services/common'
 import { settings } from '@/core/store'
 import { $t } from '@/core/locale'
@@ -29,13 +27,7 @@ function getDefaultCollapsed(): boolean {
 
 @Component({
   standalone: true,
-  imports: [
-    CmztIconComponent,
-    CommonModule,
-    NzMenuModule,
-    NzLayoutModule,
-    RouterLink,
-  ],
+  imports: [CmztIconComponent, CommonModule, NzLayoutModule, RouterLink],
   selector: 'app-sidebar',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
@@ -46,24 +38,50 @@ export class SidebarComponent {
   isDark = isDark()
   isCollapsed = getDefaultCollapsed()
   openSidebar = false
-  menuOpenId = 0
+  menuOpenId: number | null = null
   private readonly syncDark = (value: unknown) => {
     this.isDark = value as boolean
   }
 
   constructor(public commonService: CommonService) {
-    this.menuOpenId = commonService.navs()[0]?.id ?? 0
     effect(() => {
-      const selection = commonService.sideCategory()
-      if (selection) this.menuOpenId = selection.root.id
-      this.closeSidebar()
+      const view = commonService.sideView()
+      const root =
+        view === 'category'
+          ? commonService.sideCategory()?.root
+          : view === 'overview'
+            ? commonService.sideRoot()
+            : null
+      if (root) this.menuOpenId = root.id
     })
     event.on('EVENT_DARK', this.syncDark)
   }
 
-  openMenu(item: INavProps, open: boolean) {
-    if (open) this.menuOpenId = item.id
-    else if (this.menuOpenId === item.id) this.menuOpenId = 0
+  toggleMenu(id: number) {
+    this.menuOpenId = this.menuOpenId === id ? null : id
+  }
+
+  openRoot(id: number, event: MouseEvent) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    this.menuOpenId = id
+    if (this.isCollapsed && window.innerWidth >= 768) this.handleCollapsed()
+    this.closeSidebar()
+  }
+
+  isCurrentChild(rootIndex: number, childIndex: number) {
+    const selection = this.commonService.sideCategory()
+    return (
+      this.commonService.sideView() === 'category' &&
+      selection?.oneIndex === rootIndex &&
+      selection.twoIndex === childIndex
+    )
   }
 
   @HostListener('document:keydown.escape')

@@ -46,6 +46,12 @@ const messages = {
   _searchRes: 'Search result',
   _home: 'Home',
   _directory: 'Directory',
+  _subcategoryCount: '{num} subcategories',
+  _subcategoryGroups: 'Resources include {names}.',
+  _subcategoryExamples: 'Sites include {names}.',
+  _subcategoryEmptyDescription: 'No sites yet.',
+  _expandSubcategories: 'Expand subcategories for {title}',
+  _collapseSubcategories: 'Collapse subcategories for {title}',
   _siteCount: '{num} sites',
   _class: 'Classify',
   _canNewVer:

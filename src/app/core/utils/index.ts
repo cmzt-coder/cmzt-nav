@@ -251,6 +251,7 @@ export function queryString(cached: boolean = true) {
     ...parseQs,
     type: parseQs['type'],
     q: (parseQs['q'] || '') as string,
+    root: parseQs['root'],
     id,
     parent,
   } as const

@@ -2,29 +2,9 @@
 // Copyright @ 2018-present xiejiahe. All rights reserved.
 // See https://github.com/liuzi6612/nav
 
-import { websiteCount } from '@/core/store'
 import { darkStylesheet } from 'src/generated/config.json'
 import { CODE_SYMBOL } from '@/core/constants/symbol'
 
-
-interface TemplateData {
-  total: number
-  hostname: string
-  year: number
-}
-
-export function compilerTemplate(str: string): string {
-  const data: TemplateData = {
-    total: websiteCount(),
-    hostname: window.location.hostname,
-    year: new Date().getFullYear(),
-  }
-
-  return Object.entries(data).reduce(
-    (result, [key, value]) => result.replaceAll(`\${${key}}`, String(value)),
-    str,
-  )
-}
 
 const DARK_THEME = {
   cssUrl: darkStylesheet,

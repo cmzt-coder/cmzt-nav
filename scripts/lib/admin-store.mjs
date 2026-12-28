@@ -15,8 +15,10 @@ import { join } from 'node:path'
 import { prepareDirectory } from './directory.mjs'
 
 const themes = ['Side', 'Shortcut']
-// 已下线的主题只保留 Side、Shortcut；旧快照中的相关配置在读取时清理。
+// 读取旧快照时忽略已下线的主题和页脚配置。
 const retiredSettings = new Set([
+  'footerContent',
+  'sideFooterHTML',
   'appCardStyle',
   'appDocTitle',
   'lightCardStyle',

@@ -142,19 +142,25 @@ test('网站支持创建、修改、移动、排序与删除，设置更新进�
   assert.equal(site.search.list.at(-1).blocked, true)
 })
 
-test('旧快照中的已移除主题回落到保留主题并清理旧配置', (t) => {
+test('旧快照回落到保留主题并清理已下线的主题和页脚配置', (t) => {
   const { dir, store } = fixture(t)
   const file = join(dir, 'state.json')
   const legacy = JSON.parse(readFileSync(file, 'utf8'))
   legacy.settings.theme = 'Super'
   legacy.settings.appTheme = 'App'
   legacy.settings.superTitle = '旧主题标题'
+  legacy.settings.footerContent = '<p>旧页脚</p>'
+  legacy.settings.sideFooterHTML = '<p>Side 旧页脚</p>'
   legacy.settings.lightImages = [{ src: 'old.png', url: '' }]
   writeFileSync(file, JSON.stringify(legacy))
   const migrated = openAdminStore(dir, seeds).read()
   assert.equal(migrated.settings.theme, 'Side')
   assert.equal(migrated.settings.appTheme, 'Current')
   assert.ok(!('superTitle' in migrated.settings))
+  for (const field of ['footerContent', 'sideFooterHTML']) {
+    assert.ok(!(field in migrated.settings))
+    assert.ok(!(field in store.publicView().settings))
+  }
   assert.ok(!('lightImages' in migrated.settings))
   assert.ok('shortcutTitle' in migrated.settings)
   assert.equal(store.publicView().settings.theme, 'Side')

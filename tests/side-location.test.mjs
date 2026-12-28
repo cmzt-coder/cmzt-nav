@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { resolveSideCategory } from '../src/app/features/directory/side-location.ts'
+import {
+  resolveSideCategory,
+  resolveSideRoot,
+} from '../src/app/features/directory/side-location.ts'
 
 const tree = [
   {
@@ -36,4 +39,18 @@ test('Side 分类深链按父目录区分重复 ID，旧链接仍支持分类和
   assert.equal(resolveSideCategory(tree, '112').category.title, '网络')
   assert.equal(resolveSideCategory(tree, '112').groupId, 112)
   assert.equal(resolveSideCategory(tree, '12', '1').twoIndex, 1)
+})
+
+test('Side 总览仅匹配一级分类，保持原顺序并允许空目录', () => {
+  assert.equal(resolveSideRoot(tree, '1'), tree[0])
+  assert.deepEqual(
+    resolveSideRoot(tree, 1).nav.map(({ id }) => id),
+    [11, 12],
+  )
+  for (const id of [null, '', '  ', false, '11', '111', '999', '1.5']) {
+    assert.equal(resolveSideRoot(tree, id), null)
+  }
+  const empty = { id: 0, title: '空目录', nav: [] }
+  assert.equal(resolveSideRoot([empty], '0'), empty)
+  assert.equal(resolveSideCategory([empty], '0'), null)
 })

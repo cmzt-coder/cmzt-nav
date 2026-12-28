@@ -5,65 +5,40 @@
   <img
     *ngIf="showLogo && logoImage"
     alt="CMZT"
-    class="pointer-events-none mb-4 select-none"
-    [class.mobile-hide-logo]="hideLogoOnMobile"
+    class="search-brand pointer-events-none select-none"
     [src]="logoImage"
     [ngStyle]="{ maxHeight: search.height + 'px' }"
   />
 
-  <div
-    class="input-wrapper dark-bg dark-border-color max-[768px]:!w-[90%]"
-    [class.removeAddon]="currentEngine.url"
-  >
-    <nz-input-group
-      [nzPrefix]="prefixIcon"
-      [nzSuffix]="suffixIcon"
-      [nzSize]="size"
-      [nzAddOnBefore]="addOnBeforeTemplate"
-    >
+  <div class="finder">
+    <div class="input-wrapper" role="search">
+      <button
+        #engineButton
+        type="button"
+        class="engine-button"
+        [attr.aria-label]="'选择搜索引擎：' + currentEngine.name"
+        [attr.aria-expanded]="engineOpen"
+        [attr.aria-controls]="engineOpen ? 'search-engines' : null"
+        (click)="engineOpen = !engineOpen"
+      >
+        <app-logo
+          [src]="currentEngine.icon"
+          [name]="currentEngine.name"
+          [size]="20"
+        />
+        <span aria-hidden="true">⌄</span>
+      </button>
       <input
+        #input
+        id="search-engine-input"
         type="text"
-        nz-input
+        aria-label="搜索内容"
         [placeholder]="currentEngine.placeholder || ''"
         [(ngModel)]="keyword"
-        autofocus
-        id="search-engine-input"
         (ngModelChange)="onEdit()"
         (keydown)="onKey($event)"
         autocomplete="off"
-        #input
       />
-    </nz-input-group>
-    <ng-template #prefixIcon>
-      <div
-        class="left-icon"
-        [nzPopoverTrigger]="searchEngineList.length > 1 ? 'click' : null"
-        [ngStyle]="{ 'background-image': 'url(' + currentEngine.icon + ')' }"
-        nz-popover
-        nzPopoverPlacement="bottomLeft"
-        [nzPopoverContent]="contentTemplate"
-      ></div>
-
-      <ng-template #contentTemplate>
-        <div class="engine-main">
-          <div
-            class="item ellipsis dark-bg-gary dark-item-hover max-[768px]:!w-full"
-            *ngFor="let item of searchEngineList; let i = index"
-            (click)="clickEngineItem(i)"
-          >
-            <app-logo
-              *ngIf="item.icon"
-              [src]="item.icon"
-              [name]="item.name"
-              [size]="20"
-            />
-            <span class="name2 dark-text ellipsis">{{ item.name }}</span>
-          </div>
-        </div>
-      </ng-template>
-    </ng-template>
-
-    <ng-template #suffixIcon>
       @if (aiEnabled()) {
         <button
           type="button"
@@ -79,53 +54,32 @@
       }
       <button
         type="button"
-        class="search-icon dark-text"
+        class="search-icon"
         aria-label="搜索"
         (click)="triggerSearch()"
       >
         <cmzt-icon name="search" />
       </button>
-    </ng-template>
-    <ng-template #addOnBeforeTemplate>
-      <nz-select
-        [(ngModel)]="searchTypeValue"
-        *ngIf="!currentEngine.url"
-        (ngModelChange)="onSelectChange()"
+    </div>
+    @if (engineOpen) {
+      <div
+        id="search-engines"
+        class="engine-main"
+        role="group"
+        aria-label="搜索引擎"
       >
-        <nz-option
-          [nzLabel]="$t('_default')"
-          [nzValue]="SearchType.All"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_class')"
-          [nzValue]="SearchType.Class"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_tag')"
-          [nzValue]="SearchType.Tag"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_title')"
-          [nzValue]="SearchType.Title"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_desc')"
-          [nzValue]="SearchType.Desc"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_link')"
-          [nzValue]="SearchType.Url"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_current')"
-          [nzValue]="SearchType.Current"
-        ></nz-option>
-        <nz-option
-          [nzLabel]="$t('_quick')"
-          [nzValue]="SearchType.Quick"
-        ></nz-option>
-      </nz-select>
-    </ng-template>
+        @for (item of searchEngineList; track $index) {
+          <button
+            type="button"
+            [attr.aria-pressed]="currentEngine === item"
+            (click)="clickEngineItem(item)"
+          >
+            <app-logo [src]="item.icon" [name]="item.name" [size]="20" />
+            <span>{{ item.name }}</span>
+          </button>
+        }
+      </div>
+    }
   </div>
   @if (aiEnabled()) {
     @if (aiInputError) {

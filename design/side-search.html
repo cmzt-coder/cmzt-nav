@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CMZT · Side 首页设计预览</title>
+    <link rel="icon" href="../public/brand/index/favicon.svg" />
+    <link rel="stylesheet" href="home-widget-assets/layout-widgets.css" />
+    <link rel="stylesheet" href="home-widget-assets/home-weather.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f8f9fc;
+        --surface: white;
+        --ink: #192136;
+        --muted: #626b80;
+        --line: #dce0eb;
+        --accent: #3349be;
+        --tint: #eff1fd;
+        --shadow: 0 3px 12px #202c5010, 0 1px 3px #202c5010;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #141821;
+        --surface: #202633;
+        --ink: #edf0fb;
+        --muted: #adb6cb;
+        --line: #394153;
+        --accent: #aebbff;
+        --tint: #2d3553;
+        --shadow: 0 3px 15px #0003;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a,
+      select {
+        cursor: pointer;
+      }
+      button {
+        border: 0;
+        background: transparent;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px clamp(18px, 4vw, 60px);
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.07em;
+      }
+      header img {
+        display: block;
+        width: 98px;
+      }
+      header button {
+        height: 40px;
+        color: var(--muted);
+      }
+      main {
+        width: min(100% - 32px, 760px);
+        margin: clamp(36px, 10vh, 108px) auto 64px;
+        text-align: center;
+        flex: 1;
+      }
+      .time {
+        font-size: clamp(46px, 6vw, 74px);
+        font-weight: 550;
+        letter-spacing: -0.045em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+      }
+      #date {
+        margin: 6px 0 30px;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+      .finder {
+        position: relative;
+        margin: auto;
+        max-width: 740px;
+        text-align: left;
+      }
+      form {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 32px;
+        padding: 6px;
+        box-shadow: var(--shadow);
+      }
+      form:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--tint);
+      }
+      .glass {
+        width: 44px;
+        height: 44px;
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+      }
+      input {
+        width: 0;
+        min-width: 0;
+        flex: 1;
+        background: none;
+        border: 0;
+        padding: 8px 2px;
+      }
+      input:focus {
+        outline: none;
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      .ai {
+        white-space: nowrap;
+        background: var(--tint);
+        color: var(--accent);
+        border-radius: 25px;
+        padding: 0 16px;
+        height: 44px;
+        font-weight: 600;
+      }
+      .tools {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin: 12px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tools label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .tools select {
+        color: inherit;
+        background: var(--bg);
+        border: 0;
+        border-radius: 5px;
+        min-height: 32px;
+      }
+      kbd {
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 2px 5px;
+      }
+      .panel {
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 16px 20px;
+        box-shadow: var(--shadow);
+        z-index: 1;
+      }
+      .panel div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .panel p {
+        margin: 6px 0;
+        color: var(--muted);
+      }
+      .panel a {
+        display: block;
+        padding: 8px 0;
+        color: var(--accent);
+      }
+      .panel button {
+        height: 40px;
+        width: 40px;
+      }
+      .tiles {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 36px;
+      }
+      .tiles a {
+        width: 84px;
+        border-radius: 16px;
+        padding: 10px 2px;
+        font-size: 13px;
+      }
+      .tiles a:hover,
+      .glass:hover {
+        background: var(--tint);
+      }
+      .tiles i {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 50%;
+        margin: 0 auto 8px;
+      }
+      .tiles img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+      }
+      .dock {
+        display: flex;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 9px 16px;
+        box-shadow: var(--shadow);
+        margin: 0 auto 18px;
+      }
+      .dock a {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+      }
+      .dock img {
+        width: 25px;
+        height: 25px;
+      }
+      .mode {
+        color: var(--accent);
+      }
+      footer {
+        padding-block: 0 14px;
+        justify-content: center;
+        font-size: 11px;
+      }
+      @media (max-width: 520px) {
+        header {
+          padding-block: 10px;
+        }
+        main {
+          margin-top: 9vh;
+        }
+        .ai {
+          padding-inline: 12px;
+        }
+        .glass {
+          width: 36px;
+        }
+        .tools {
+          gap: 8px;
+        }
+        .hint {
+          display: none;
+        }
+        .tiles {
+          gap: 0;
+        }
+        .tiles a {
+          width: 25%;
+        }
+        .panel {
+          padding-inline: 14px;
+        }
+      }
+      #engine {
+        flex: none;
+        min-width: 46px;
+        height: 44px;
+        border-radius: 24px;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      #engine::after {
+        content: '⌄';
+        font-size: 12px;
+        margin-left: 4px;
+      }
+      #engine img {
+        width: 20px;
+        vertical-align: middle;
+      }
+      #engines {
+        position: absolute;
+        top: 63px;
+        left: 0;
+        right: 0;
+        z-index: 3;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #engines button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        text-align: left;
+        min-height: 44px;
+        border-radius: 9px;
+        background: var(--bg);
+      }
+      #engines button:hover,
+      #engines button[aria-pressed='true'] {
+        background: var(--tint);
+        color: var(--accent);
+      }
+      #engines b {
+        width: 22px;
+        text-align: center;
+        color: var(--accent);
+      }
+      .dock {
+        position: fixed;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        z-index: 2;
+        align-items: end;
+      }
+      .dock a {
+        position: relative;
+        width: 44px;
+        height: 44px;
+      }
+      .dock img {
+        width: 34px;
+        height: 34px;
+        transform: scale(var(--zoom, 1));
+        transform-origin: bottom;
+        transition: transform 0.13s;
+      }
+      .dock a:is(:hover, :focus-visible)::before {
+        content: attr(aria-label);
+        position: absolute;
+        bottom: calc(100% + 12px);
+        white-space: nowrap;
+        border-radius: 6px;
+        padding: 3px 8px;
+        background: var(--ink);
+        color: var(--surface);
+        font-size: 12px;
+      }
+      footer {
+        padding-bottom: 84px;
+      }
+      @media (max-width: 520px) {
+        #engines {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .ai {
+          padding-inline: 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dock img {
+          transition: none;
+        }
+      }
+      .appearance,
+      #appearance-items {
+        display: inline-flex;
+        align-items: center;
+      }
+      .appearance {
+        margin-inline-start: auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        padding: 2px;
+        box-shadow: var(--shadow);
+      }
+      .appearance :is(a, button) {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 50%;
+        color: var(--muted);
+        font-size: 20px;
+      }
+      .appearance :is(a, button):hover {
+        background: var(--tint);
+        color: var(--accent);
+      }
+      .appearance svg,
+      .appearance img {
+        width: 18px;
+        height: 18px;
+      }
+      .appearance svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+      }
+      .dark .appearance img {
+        filter: invert(1);
+      }
+      body {
+        --rail: 72px;
+        --paper: var(--surface);
+        --soft: var(--tint);
+        --track: var(--bg);
+        --quiet: var(--muted);
+        padding-left: var(--rail);
+      }
+      body.expanded {
+        --rail: 180px;
+      }
+      #rail {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--rail);
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+        z-index: 4;
+        padding: 10px 8px;
+      }
+      #rail img {
+        width: 22px;
+        height: 22px;
+      }
+      #rail a,
+      #railToggle {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 15px;
+        border-radius: 10px;
+        white-space: nowrap;
+      }
+      #railToggle {
+        height: 56px;
+        color: var(--accent);
+      }
+      #rail a:hover,
+      #rail a[aria-current] {
+        background: var(--tint);
+        color: var(--accent);
+      }
+      #rail a span,
+      #railToggle b {
+        display: none;
+      }
+      .expanded #rail a span,
+      .expanded #railToggle b {
+        display: inline;
+      }
+      .dark #railNav img {
+        filter: invert(1);
+      }
+      #menu {
+        display: none;
+      }
+      main {
+        width: min(calc(100% - 40px), 1480px);
+        margin: 26px auto 48px;
+      }
+      .hero img {
+        height: 37px;
+      }
+      .hero p {
+        color: var(--muted);
+        margin: 8px 0 21px;
+      }
+      .dashboard,
+      .pinned {
+        text-align: left;
+        container-type: inline-size;
+      }
+      .dashboard {
+        margin-top: 32px;
+      }
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin: 0 0 12px;
+      }
+      .section-title small {
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        font-size: 10px;
+        font-weight: 650;
+      }
+      .section-title h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .widgets .cards {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .widgets .cards > section {
+        height: 312px;
+        border-radius: 16px;
+        background: var(--paper);
+        padding: 12px;
+        min-width: 0;
+      }
+      .pinned {
+        margin-top: 28px;
+      }
+      .tiles {
+        justify-content: start;
+        margin: 0;
+      }
+      .panel,
+      #engines {
+        z-index: 3;
+      }
+      .widgets form {
+        display: grid;
+        border-radius: 8px;
+        box-shadow: none;
+      }
+      .widgets input {
+        width: 100%;
+      }
+      .widgets #popular-list li {
+        display: flex;
+        justify-content: space-between;
+      }
+      .widgets .site-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .widgets .history-info {
+        display: grid;
+      }
+      .widgets .history-count {
+        color: var(--accent);
+      }
+      #history-list button {
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #history-viewport {
+        overflow: auto;
+      }
+      .widgets .cards h2 {
+        font-size: 16px;
+      }
+      .widgets .legend {
+        font-size: 11px;
+      }
+      @container (max-width:1240px) {
+        .widgets .cards {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @container (max-width:840px) {
+        .widgets .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @container (max-width:540px) {
+        .widgets .cards {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        body,
+        body.expanded {
+          padding: 0;
+        }
+        #rail {
+          display: none;
+        }
+        body.drawer #rail {
+          display: block;
+          top: 64px;
+          bottom: auto;
+          width: 190px;
+          box-shadow: var(--shadow);
+          border-radius: 12px;
+        }
+        body.drawer #rail a span {
+          display: inline;
+        }
+        #railToggle {
+          display: none;
+        }
+        #menu {
+          display: inline-block;
+        }
+        main {
+          width: calc(100% - 24px);
+          margin-top: 20px;
+        }
+        .dashboard {
+          margin-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside id="rail" aria-label="导航目录">
+      <button id="railToggle" aria-expanded="false" aria-controls="railNav">
+        <img src="../public/brand/index/symbol-light.svg" alt="" /><b>CMZT</b>
+      </button>
+      <nav id="railNav"></nav>
+    </aside>
+    <header>
+      <button id="menu" aria-expanded="false" aria-controls="rail">
+        ☰ 目录
+      </button>
+      <div class="appearance" role="group" aria-label="页面外观工具">
+        <span id="appearance-items"
+          ><a
+            href="shortcut-search.html"
+            title="切换到 Shortcut 主题"
+            aria-label="切换到 Shortcut 主题"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M3 9h18M9 9v11" /></svg></a
+          ><button id="theme" type="button">
+            <img
+              id="mode-icon"
+              alt=""
+              src="icons/actions/moon.svg"
+            /></button></span
+        ><button
+          id="appearance-toggle"
+          type="button"
+          aria-controls="appearance-items"
+        ></button>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <img
+          id="wordmark"
+          src="../public/brand/index/horizontal-light.svg"
+          alt="CMZT"
+        />
+        <p>搜索站点，或从今天的导航开始。</p>
+      </div>
+      <div class="finder">
+        <form role="search">
+          <button
+            type="button"
+            id="engine"
+            aria-expanded="false"
+            aria-controls="engines"
+          ></button
+          ><input
+            id="q"
+            aria-label="搜索内容"
+            placeholder="搜索站点，或描述你的需求"
+            autocomplete="off"
+          /><button type="button" class="ai" id="ai">✧ AI 找站</button
+          ><button class="glass" title="搜索" aria-label="提交普通搜索">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <circle cx="10.5" cy="10.5" r="6.4" />
+              <path d="m15.5 15.5 5 5" />
+            </svg>
+          </button>
+        </form>
+        <div id="engines" role="group" aria-label="选择搜索引擎" hidden></div>
+        <div class="tools">
+          <label id="scopeLabel"
+            >范围<select id="scope">
+              <option>综合</option>
+              <option>名称</option>
+              <option>标签</option>
+              <option>分类</option>
+              <option>描述</option>
+              <option>链接</option>
+            </select></label
+          ><span class="hint"><kbd>⌘ / Ctrl K</kbd> 聚焦</span>
+        </div>
+        <section class="panel" hidden id="panel" aria-label="搜索预览">
+          <div>
+            <strong id="heading"></strong
+            ><button id="close" aria-label="关闭结果">×</button>
+          </div>
+          <section aria-live="polite" id="results"></section>
+        </section>
+      </div>
+      <section class="dashboard">
+        <div class="section-title">
+          <small>01 / OVERVIEW</small>
+          <h2>今日概览</h2>
+        </div>
+        <div class="widgets">
+          <div class="cards">
+            <section class="calendar" aria-labelledby="calendar-title">
+              <div class="top">
+                <h2>
+                  <button id="calendar-title">
+                    日历 <small id="mode"></small> ⌄
+                  </button>
+                </h2>
+                <div class="controls">
+                  <button id="prev">‹</button><button id="reset">今天</button
+                  ><button id="next">›</button>
+                </div>
+              </div>
+              <div
+                id="viewport"
+                tabindex="0"
+                aria-label="日历内容，可用左右方向键翻页"
+              >
+                <div id="sheet" aria-live="polite"></div>
+              </div>
+            </section>
+            <section aria-labelledby="rank-title">
+              <div class="top">
+                <h2 id="rank-title">热门站点</h2>
+                <div class="switch" aria-label="统计周期" role="group">
+                  <button data-period="0" aria-pressed="true">近 7 天</button
+                  ><button data-period="1" aria-pressed="false">累计</button>
+                </div>
+              </div>
+              <div class="legend">
+                <span>当前浏览器 · 示例</span><span>打开次数</span>
+              </div>
+              <ol id="popular-list" aria-live="polite"></ol>
+            </section>
+            <section class="anniversaries" aria-labelledby="birthday-title">
+              <div class="top">
+                <h2 id="birthday-title">纪念日</h2>
+                <button
+                  id="birthday-manage"
+                  aria-expanded="false"
+                  aria-controls="birthday-panel"
+                >
+                  管理纪念日
+                </button>
+              </div>
+              <div class="birthday-content">
+                <div class="birthday-panel" id="birthday-panel" hidden>
+                  <p class="muted">
+                    每年按农历普通月过一次。三十遇小月按二十九过。
+                  </p>
+                  <form id="birthday-form">
+                    <label
+                      >纪念日名称<input
+                        id="birthday-name"
+                        required
+                        maxlength="48"
+                        placeholder="例如：张三生日" /></label
+                    ><label>农历月份<select id="birthday-month"></select></label
+                    ><label>日期<select id="birthday-day"></select></label
+                    ><button class="birthday-save" type="submit">添加</button
+                    ><button id="birthday-cancel" type="button" hidden>
+                      取消编辑
+                    </button>
+                  </form>
+                </div>
+                <small id="birthday-status" role="status"></small>
+                <div
+                  class="birthday-list"
+                  id="birthday-list"
+                  role="region"
+                  aria-label="纪念日列表"
+                  tabindex="0"
+                ></div>
+              </div>
+            </section>
+            <section class="weather" aria-labelledby="weather-title">
+              <div class="top">
+                <h2 id="weather-title">天气</h2>
+                <span class="weather-location">上海市 · 浦东新区</span>
+              </div>
+              <div class="weather-body">
+                <div class="weather-now">
+                  <div><strong>6°</strong><span>阴</span></div>
+                  <span class="weather-icon" aria-hidden="true">☁️</span>
+                </div>
+                <p class="weather-range">最高 8° · 最低 2°</p>
+                <div
+                  class="weather-forecast"
+                  id="weather-forecast"
+                  role="list"
+                  aria-label="未来三天预报"
+                ></div>
+              </div>
+              <small class="weather-note">示例数据 · °C</small>
+            </section>
+            <section class="history" aria-labelledby="history-title">
+              <div class="top">
+                <h2 id="history-title">历史检索</h2>
+                <div class="switch" role="group" aria-label="历史检索排序">
+                  <button data-order="recent" aria-pressed="true">最近</button
+                  ><button data-order="count" aria-pressed="false">次数</button>
+                </div>
+              </div>
+              <div class="legend">
+                <span id="history-total">最近 10 条 · 示例</span
+                ><span>检索次数</span>
+              </div>
+              <div
+                id="history-viewport"
+                role="region"
+                aria-label="历史检索列表，显示五条，可滚动查看更多"
+                tabindex="0"
+              >
+                <ol id="history-list"></ol>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section class="pinned">
+        <div class="section-title">
+          <small>02 / PINNED</small>
+          <h2>置顶站点</h2>
+        </div>
+        <nav class="tiles" id="tiles" aria-label="置顶站点"></nav>
+      </section>
+    </main>
+    <script src="home-widget-assets/solar-terms.js"></script>
+    <script src="home-widget-assets/lunar-months.js"></script>
+    <script src="home-widget-assets/calendar.js"></script>
+    <script src="home-widget-assets/anniversaries.js"></script>
+    <script src="home-widget-assets/home-weather.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        sites = [
+          ['Notion', 'notion.ico', 'notion.so', '文档', '协作', '笔记与知识库'],
+          ['Figma', 'figma.ico', 'figma.com', '设计', '协作', '界面与原型设计'],
+          [
+            'MDN',
+            'mdn.png',
+            'developer.mozilla.org',
+            '文档',
+            '开发',
+            '前端开发文档',
+          ],
+          [
+            '哔哩哔哩',
+            'bilibili.ico',
+            'bilibili.com',
+            '视频',
+            '影音',
+            '视频社区',
+          ],
+        ]
+      function link(s) {
+        const a = document.createElement('a')
+        a.href = 'https://' + s[2]
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+        a.textContent = s[0]
+        return a
+      }
+      for (const s of sites) {
+        const a = link(s),
+          i = document.createElement('i'),
+          img = new Image()
+        img.alt = ''
+        img.src = 'home-widget-assets/' + s[1]
+        i.append(img)
+        a.prepend(i)
+        $('tiles').append(a)
+      }
+      function theme(dark) {
+        document.documentElement.classList.toggle('dark', dark)
+        $('wordmark').src =
+          '../public/brand/index/horizontal-' +
+          (dark ? 'dark' : 'light') +
+          '.svg'
+        $('theme').title = $('theme').ariaLabel = dark
+          ? '切换到浅色模式'
+          : '切换到深色模式'
+        $('mode-icon').src = 'icons/actions/' + (dark ? 'sun' : 'moon') + '.svg'
+      }
+      theme(matchMedia('(prefers-color-scheme:dark)').matches)
+      $('theme').onclick = () =>
+        theme(!document.documentElement.classList.contains('dark'))
+      const toggle = $('appearance-toggle')
+      function expandTools(open) {
+        $('appearance-items').hidden = !open
+        toggle.setAttribute('aria-expanded', String(open))
+        toggle.title = toggle.ariaLabel = open ? '收起外观工具' : '展开外观工具'
+        toggle.textContent = open ? '×' : '⋯'
+      }
+      expandTools(!matchMedia('(max-width:520px)').matches)
+      toggle.onclick = () => expandTools($('appearance-items').hidden)
+      function closePanel() {
+        $('panel').hidden = true
+      }
+      $('close').onclick = () => {
+        closePanel()
+        $('q').focus()
+      }
+      const engines = [
+        ['站内', 'CMZT', '站内搜索', ''],
+        ['百度', '百', '百度一下', 'https://www.baidu.com/s?wd='],
+        ['Google', 'G', 'Google一下', 'https://www.google.com/search?q='],
+        ['必应', 'b', '必应', 'https://cn.bing.com/search?q='],
+        ['GitHub', 'GH', 'Search GitHub', 'https://github.com/search?q='],
+        ['知乎', '知', '知乎', 'https://www.zhihu.com/search?type=content&q='],
+        [
+          '豆瓣',
+          '豆',
+          '书名、作者、ISBN',
+          'https://search.douban.com/book/subject_search?search_text=',
+        ],
+      ]
+      let current = 0
+      try {
+        const saved = Number(localStorage.getItem('cmzt-prototype-engine'))
+        if (engines[saved]) current = saved
+      } catch {}
+      function menu(open) {
+        $('engines').hidden = !open
+        $('engine').setAttribute('aria-expanded', String(open))
+        if (open) {
+          closePanel()
+          $('engines').children[current].focus()
+        }
+      }
+      function selectEngine(i) {
+        current = i
+        const [name, mark, placeholder] = engines[i]
+        $('engine').textContent = i ? mark : ''
+        if (!i) {
+          const img = new Image()
+          img.alt = ''
+          img.src = '../public/brand/index/symbol-light.svg'
+          $('engine').append(img)
+        }
+        $('engine').ariaLabel = '切换搜索引擎，当前：' + name
+        $('engine').title = $('engine').ariaLabel
+        $('q').placeholder = placeholder
+        $('scopeLabel').hidden = !!i
+        Array.from($('engines').children).forEach((b, j) =>
+          b.setAttribute('aria-pressed', String(i === j)),
+        )
+        menu(false)
+      }
+      engines.forEach(([name, mark], i) => {
+        const b = document.createElement('button'),
+          icon = document.createElement('b')
+        icon.textContent = i ? mark : '▣'
+        icon.ariaHidden = 'true'
+        b.append(icon, name)
+        b.onclick = () => {
+          selectEngine(i)
+          try {
+            localStorage.setItem('cmzt-prototype-engine', String(i))
+          } catch {}
+          $('q').focus()
+        }
+        $('engines').append(b)
+      })
+      selectEngine(current)
+      $('engine').onclick = () => menu($('engines').hidden)
+      document.addEventListener('focusin', (e) => {
+        if (!e.target.closest('#engine,#engines')) menu(false)
+      })
+      $('scope').onchange = closePanel
+      $('q').oninput = closePanel
+      function show(ai) {
+        menu(false)
+        const q = $('q').value.trim(),
+          r = $('results')
+        r.replaceChildren()
+        $('heading').textContent = ai
+          ? 'AI 找站 · 示例推荐'
+          : engines[current][0] + ' · 预览'
+        const p = document.createElement('p')
+        r.append(p)
+        if (ai) {
+          p.textContent =
+            '示例需求：找一个可以一起设计界面的工具。以下为预设推荐，不调用模型。'
+          r.append(link(sites[1]))
+        } else if (!q) {
+          p.textContent = '试试输入「设计」「文档」或站点名称。'
+        } else if (current) {
+          const a = document.createElement('a')
+          a.textContent = '在' + engines[current][0] + '打开结果 ↗'
+          a.href = engines[current][3] + encodeURIComponent(q)
+          a.target = '_blank'
+          a.rel = 'noopener noreferrer'
+          r.append(a)
+          p.textContent = '搜索「' + q + '」 · 点击以下链接才会向外部发送查询。'
+        } else {
+          const field = [null, 0, 3, 4, 5, 2][$('scope').selectedIndex]
+          const hits = sites.filter((s) =>
+            (field === null ? [s[0], ...s.slice(2)].join(' ') : s[field])
+              .toLowerCase()
+              .includes(q.toLowerCase()),
+          )
+          p.textContent = hits.length
+            ? '示例目录中找到 ' + hits.length + ' 个站点'
+            : '示例目录中没有匹配项。'
+          hits.forEach((s) => r.append(link(s)))
+        }
+        $('panel').hidden = false
+      }
+      document.querySelector('form').onsubmit = (e) => {
+        e.preventDefault()
+        show(false)
+      }
+      $('ai').onclick = () => show(true)
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault()
+          $('q').focus()
+        }
+        if (e.key === 'Escape' && !$('engines').hidden) {
+          menu(false)
+          $('engine').focus()
+        }
+        if (e.key === 'Escape' && !$('panel').hidden) $('close').click()
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          e.key === 'Enter' &&
+          document.activeElement === $('q')
+        ) {
+          e.preventDefault()
+          show(true)
+        }
+      })
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('#engine,#engines')) menu(false)
+        if (!e.target.closest('.finder')) closePanel()
+      })
+    </script>
+    <script>
+      const rail = document.querySelector('#railNav')
+      for (const [name, icon, slug] of [
+        ['首页', 'personal', ''],
+        ['浏览器', 'tools', 'browsers'],
+        ['协作绘图', 'node', 'diagramming'],
+        ['图片压缩', 'fold', 'image-compression'],
+        ['开发文档', 'learn', 'documentation'],
+        ['设计工具', 'curated', 'design-tools'],
+      ]) {
+        const a = document.createElement('a')
+        a.href = slug ? 'side-pages.html#/directory/' + slug : '#'
+        if (!slug) a.setAttribute('aria-current', 'page')
+        a.title = a.ariaLabel = name
+        const img = new Image()
+        img.alt = ''
+        img.src = 'icons/categories/' + icon + '.svg'
+        const text = document.createElement('span')
+        text.textContent = name
+        a.append(img, text)
+        rail.append(a)
+      }
+      const toggleRail = $('railToggle')
+      toggleRail.ariaLabel = '展开侧栏'
+      toggleRail.onclick = () => {
+        const expanded = document.body.classList.toggle('expanded')
+        toggleRail.ariaExpanded = String(expanded)
+        toggleRail.ariaLabel = expanded ? '收起侧栏' : '展开侧栏'
+      }
+      function drawer(open) {
+        document.body.classList.toggle('drawer', open)
+        $('menu').ariaExpanded = String(open)
+      }
+      $('menu').onclick = () =>
+        drawer(!document.body.classList.contains('drawer'))
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#menu,#rail') || e.target.closest('#railNav a'))
+          drawer(false)
+      })
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('drawer')) {
+          drawer(false)
+          $('menu').focus()
+        }
+      })
+    </script>
+    <script>
+      /* 静态改版预览：问题与历史只在当前页面内存中演示，不调用服务。 */
+      ;(() => {
+        const $ = (id) => document.getElementById(id)
+        const all = (sel) => [...document.querySelectorAll(sel)]
+        const node = (tag, text, cls) => {
+          const n = document.createElement(tag)
+          if (text) n.textContent = text
+          if (cls) n.className = cls
+          return n
+        }
+        const link = (name, url) =>
+          Object.assign(node('a', name), {
+            href: url,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          })
+        const topics = {
+          flow: { q: '协作画流程图' },
+          image: { q: '压缩图片' },
+          none: { q: '观星地图' },
+        }
+        const previewTime = Date.now()
+        const initialHistory = [
+          [topics.flow.q, 'ai', 1, 4],
+          [topics.image.q, 'ai', 18, 8],
+          ['MDN', 'keyword', 50, 5],
+          ['Firefox', 'keyword', 92, 3],
+          ['Figma', 'keyword', 190, 7],
+          [topics.none.q, 'ai', 380, 1],
+          ['Chrome', 'keyword', 1450, 4],
+          ['Penpot', 'keyword', 1750, 1],
+          ['TypeScript', 'keyword', 2900, 6],
+          ['Brave', 'keyword', 4200, 2],
+        ]
+        const keyFor = (text) => text.trim().replace(/\s+/g, ' ').toLowerCase()
+        const history = new Map(
+          initialHistory.map(([text, searchMode, minutes, count]) => [
+            keyFor(text),
+            { text, searchMode, at: previewTime - minutes * 60_000, count },
+          ]),
+        )
+        let historyOrder = 'recent'
+        const timeLabel = (at) => {
+          const d = new Date(at),
+            clock = d.toLocaleTimeString('zh-CN', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })
+          if (d.toDateString() === new Date().toDateString())
+            return '今天 ' + clock
+          return (
+            new Intl.DateTimeFormat('zh-CN', {
+              month: 'numeric',
+              day: 'numeric',
+            }).format(d) +
+            ' ' +
+            clock
+          )
+        }
+        function drawHistory(reset = false) {
+          const entries = [...history.values()]
+            .sort(
+              (a, b) =>
+                (historyOrder === 'count' ? b.count - a.count : 0) ||
+                b.at - a.at ||
+                b.count - a.count,
+            )
+            .slice(0, 10)
+          const list = $('history-list')
+          const focused = list.contains(document.activeElement)
+            ? document.activeElement.dataset.historyQuery
+            : null
+          list.replaceChildren(
+            ...entries.map((item) => {
+              const li = node('li'),
+                button = node('button'),
+                info = node('span', '', 'history-info')
+              button.type = 'button'
+              button.dataset.historyQuery = keyFor(item.text)
+              button.setAttribute(
+                'aria-label',
+                `${item.text}，${item.searchMode === 'ai' ? 'AI 找站' : '站内搜索'}，${timeLabel(item.at)}，${item.count} 次，点击再次检索`,
+              )
+              info.append(
+                node('strong', item.text),
+                node(
+                  'small',
+                  `${item.searchMode === 'ai' ? 'AI 找站' : '站内'} · ${timeLabel(item.at)}`,
+                ),
+              )
+              button.append(
+                info,
+                node('span', `${item.count} 次`, 'history-count'),
+              )
+              button.onclick = () => {
+                $('q').value = item.text
+                $('q').focus()
+                document
+                  .querySelector(item.searchMode === 'ai' ? '#ai' : '.glass')
+                  .click()
+                window.scrollTo(0, 0)
+              }
+              li.append(button)
+              return li
+            }),
+          )
+          $('history-total').textContent = `前 ${entries.length} 条 · 示例`
+          all('[data-order]').forEach((button) =>
+            button.setAttribute(
+              'aria-pressed',
+              String(button.dataset.order === historyOrder),
+            ),
+          )
+          if (reset) $('history-viewport').scrollTop = 0
+          if (focused)
+            [...list.querySelectorAll('button')]
+              .find((b) => b.dataset.historyQuery === focused)
+              ?.focus({ preventScroll: true })
+        }
+        all('[data-order]').forEach(
+          (button) =>
+            (button.onclick = () => {
+              historyOrder = button.dataset.order
+              drawHistory(true)
+            }),
+        )
+        const popular = [
+          ['Notion', 'https://www.notion.so/', 'notion.ico', 4, 18],
+          ['Figma', 'https://www.figma.com/', 'figma.ico', 2, 24],
+          [
+            'MDN Web Docs',
+            'https://developer.mozilla.org/zh-CN/',
+            'mdn.png',
+            1,
+            14,
+          ],
+          ['少数派', 'https://sspai.com/', '', 1, 9],
+          ['哔哩哔哩', 'https://www.bilibili.com/', 'bilibili.ico', 1, 13],
+        ]
+        function drawPopular(period) {
+          const index = 3 + period
+          const items = [...popular].sort((a, b) => b[index] - a[index])
+          $('popular-list').replaceChildren(
+            ...items.map(([name, url, icon, week, total]) => {
+              const count = period ? total : week,
+                li = node('li'),
+                a = link('', url),
+                mark = node('span', '', 'mark'),
+                title = node('span', '', 'site'),
+                track = node('span', '', 'track'),
+                bar = node('span', '', 'bar')
+              a.className = 'site-link'
+              mark.setAttribute('aria-hidden', 'true')
+              if (icon)
+                mark.append(
+                  Object.assign(node('img'), {
+                    src: 'home-widget-assets/' + icon,
+                    alt: '',
+                  }),
+                )
+              else mark.textContent = name[0]
+              track.setAttribute('aria-hidden', 'true')
+              bar.style.width = `${(100 * count) / items[0][index]}%`
+              track.append(bar)
+              title.append(node('span', name), track)
+              a.append(mark, title)
+              li.append(a, node('span', String(count), 'count'))
+              return li
+            }),
+          )
+          all('[data-period]').forEach((button) =>
+            button.setAttribute(
+              'aria-pressed',
+              String(Number(button.dataset.period) === period),
+            ),
+          )
+        }
+        all('[data-period]').forEach(
+          (button) =>
+            (button.onclick = () => drawPopular(Number(button.dataset.period))),
+        )
+        drawPopular(0)
+        drawHistory()
+      })()
+    </script>
+  </body>
+</html>

@@ -190,7 +190,6 @@ export interface ISettings {
   theme: ThemeType
   openSEO: boolean
   appTheme: ThemeType | 'Current'
-  footerContent: string
   showLanguage: boolean
   showThemeToggle: boolean
   logo: string
@@ -201,7 +200,6 @@ export interface ISettings {
   sideThemeAutoplay: boolean
   sideCardStyle: ICardType
   sideTitle: string
-  sideFooterHTML: string
   sideCollapsed: boolean
   sideDocTitle: string
 

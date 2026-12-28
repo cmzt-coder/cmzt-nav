@@ -11,32 +11,27 @@ import { STORAGE_KEY_MAP } from '@/core/constants'
 import { Router } from '@angular/router'
 import { $t } from '@/core/locale'
 import { addDark, removeDark } from '@/core/utils/utils'
-import { NzTooltipModule } from 'ng-zorro-antd/tooltip'
 import mitt from '@/core/utils/mitt'
-import { fromEvent, Subscription } from 'rxjs'
-import { debounceTime } from 'rxjs/operators'
 import { unregisterServiceWorkers, isPwaMode } from '@/core/utils/sw'
 
 @Component({
   standalone: true,
-  imports: [CmztIconComponent, CommonModule, NzTooltipModule],
+  imports: [CmztIconComponent, CommonModule],
   selector: 'app-fixbar',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
 })
 export class FixbarComponent {
-  @Input() showTop: boolean = true
   @Input({ required: true }) currentTheme!: 'Side' | 'Shortcut'
-  @Input() selector: string = ''
 
   readonly $t = $t
   readonly settings = settings
-  private scrollSubscription: Subscription | null = null
   readonly isPwaMode = isPwaMode() && window.__PWA_ENABLE__
   isDark: boolean = isDarkFn()
-  isShowTop = false
   checking = false
-  open = localStorage.getItem(STORAGE_KEY_MAP.FIXBAR_OPEN) === 'true'
+  open =
+    (localStorage.getItem(STORAGE_KEY_MAP.FIXBAR_OPEN) ??
+      String(window.matchMedia('(min-width: 769px)').matches)) === 'true'
   constructor(private router: Router) {
     if (this.isDark) {
       addDark()
@@ -51,50 +46,11 @@ export class FixbarComponent {
     return `${$t('_switchTo')} ${this.targetTheme}`
   }
 
-  onScroll(event: any) {
-    const top = event?.target?.scrollTop || scrollY
-    this.isShowTop = top > 100
-  }
-
-  ngAfterViewInit() {
-    const target = this.selector
-      ? (document.querySelector(this.selector) as HTMLElement)
-      : window
-
-    this.onScroll(target)
-    this.scrollSubscription = fromEvent(target, 'scroll')
-      .pipe(debounceTime(100))
-      .subscribe((event) => this.onScroll(event))
-  }
-
-  ngOnDestroy() {
-    if (this.scrollSubscription) {
-      this.scrollSubscription.unsubscribe()
-      this.scrollSubscription = null
-    }
-  }
-
   toggleTheme() {
     void this.router.navigate(['/' + this.targetTheme.toLowerCase()], {
       queryParamsHandling: 'preserve',
       preserveFragment: true,
     })
-  }
-
-  goTop() {
-    const config: ScrollToOptions = {
-      top: 0,
-      behavior: 'smooth',
-    }
-    if (this.selector) {
-      const el = document.querySelector(this.selector)
-      if (el) {
-        el.scrollTo(config)
-      }
-      return
-    }
-
-    window.scrollTo(config)
   }
 
   toggleMode() {

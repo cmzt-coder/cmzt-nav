@@ -6,6 +6,7 @@
     transform: translateX(-100%);
     width: 220px !important;
     max-width: 220px !important;
+    min-width: 220px !important;
     &:not(.showSidebar) :is(.logo, .sider) {
       visibility: hidden;
     }
@@ -37,60 +38,89 @@
     height: 100vh;
     backdrop-filter: blur(3px);
   }
-  ::ng-deep {
-    .ant-layout-sider-children {
-      display: flex;
-      flex-direction: column;
-    }
-    .ant-menu.ant-menu-inline-collapsed {
-      & > .ant-menu-submenu {
-        > .ant-menu-submenu-title {
-          padding: 0 !important;
-          text-align: center;
-        }
-      }
-      .sideicon {
-        margin-right: 0;
-      }
-    }
-  }
-  .collapse-wrapper {
-    position: absolute;
-    right: 0;
-    top: 0;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 100%;
-    color: inherit;
-    border: 0;
-    background: transparent;
-
-    @media (max-width: 768px) {
-      width: 44px;
-      min-height: 44px;
-    }
+  ::ng-deep .ant-layout-sider-children {
+    display: flex;
+    flex-direction: column;
   }
 
-  .ant-menu-item {
-    padding-right: 40px;
-    padding-left: 38px !important;
+  .menu-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu-row {
+    display: flex;
+    align-items: stretch;
+    min-height: 44px;
+    border-inline-end: 2px solid transparent;
+    margin-block: 4px;
+
+    &.menu-active {
+      color: var(--cmzt-accent);
+      border-color: var(--cmzt-accent);
+      background: var(--side-menu-active);
+    }
   }
   .sidebar-link {
     display: flex;
     align-items: center;
-    height: 100%;
+    flex: 1;
     min-width: 0;
     color: inherit;
+    text-decoration: none;
   }
-  .home-menu-item {
-    padding-inline: 24px !important;
+  .primary-link {
+    padding-inline: 24px 4px;
   }
-  .home-icon {
-    width: 22px;
-    margin-inline-end: 8px;
-    text-align: center;
-    font-size: 23px;
+  .child-link {
+    padding-inline: 38px 6px;
+  }
+  .child-list {
+    background: var(--side-menu-child);
+  }
+  :is(.branch-toggle, .collapse-wrapper) {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    padding: 0;
+    color: inherit;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .branch-toggle {
+    --cmzt-icon-size: 14px;
+    &[aria-expanded='true'] cmzt-icon {
+      transform: rotate(180deg);
+    }
+  }
+  :is(.sidebar-link, .branch-toggle, .collapse-wrapper) {
+    &:hover {
+      background: var(--side-menu-hover);
+    }
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+  @media (width >= 768px) {
+    .compact-sidebar {
+      :is(.child-list, .branch-toggle) {
+        display: none;
+      }
+      .primary-link {
+        justify-content: center;
+        padding-inline: 0;
+        cmzt-icon {
+          margin: 0;
+        }
+      }
+      .primary-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+    }
   }
   .mobile-collapse {
     position: absolute;
@@ -106,9 +136,6 @@
     align-items: center;
     gap: 4px;
     cursor: pointer;
-  }
-  .menu-title {
-    max-width: 130px;
   }
   .logo {
     z-index: 11;
@@ -142,43 +169,25 @@
     }
   }
   .sider {
-    height: 100%;
-    overflow: hidden;
-    overflow-y: auto;
+    --side-menu-active: color-mix(in srgb, var(--cmzt-accent) 13%, transparent);
+    --side-menu-hover: color-mix(in srgb, currentColor 6%, transparent);
+    --side-menu-child: #f8f9fb;
     flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
     padding-bottom: 30px;
+    color: #252a33;
   }
 }
 
-::ng-deep {
-  .ant-menu-title-content {
-    display: inline-flex;
-    align-items: center;
-  }
-}
+// 深色目录无需等待外部样式加载，保持侧栏底色和文字对比度。
+:host-context(.dark-container) .sider-compnent {
+  background: #141821;
 
-:host ::ng-deep .sider {
-  .ant-menu-item-selected {
-    background: color-mix(in srgb, var(--cmzt-accent) 13%, transparent);
-
-    &::after {
-      border-color: var(--cmzt-accent);
-    }
-  }
-}
-
-:host-context(.dark-container) ::ng-deep .sider {
-  color: #c9d1d9;
-  border-color: #30363d;
-
-  .ant-menu-sub,
-  .ant-menu-submenu-title,
-  .ant-menu-submenu-arrow,
-  .ant-menu-item {
-    color: inherit;
-  }
-
-  .ant-menu-sub {
-    background: #12171e;
+  .sider {
+    --side-menu-active: #293153;
+    --side-menu-hover: color-mix(in srgb, currentColor 9%, transparent);
+    --side-menu-child: #171d28;
+    color: #c9d1d9;
   }
 }

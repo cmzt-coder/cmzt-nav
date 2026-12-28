@@ -1,84 +1,50 @@
-@media (min-width: 768px) {
-  .wrapper {
-    &:hover {
-      box-shadow: 0 0 5px rgba(0, 0, 0, 0.15);
-      transform: scale(1.2);
-    }
-  }
-}
-
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
 .fixbar {
   z-index: 30;
   position: fixed;
-  bottom: 20px;
-  right: 15px;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #80808030;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 3px 12px #202c501a;
   user-select: none;
-  &.openFixbar {
-    .common-show {
-      visibility: visible !important;
-      opacity: 1 !important;
-    }
-    .scrolltop {
-      opacity: 1 !important;
-      visibility: visible !important;
-    }
+
+  &:not(.openFixbar) .common-show {
+    display: none;
   }
 
   .wrapper {
     width: 40px;
     height: 40px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #505864;
+    font-size: 20px;
     @media (max-width: 768px) {
       width: 44px;
       height: 44px;
     }
-    margin-top: 10px;
-    transition: 0.1s linear;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    border-radius: 50%;
-    background-color: #fff;
-    box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
-    transition: all 0.1s linear;
-    &.common-show {
-      visibility: hidden;
-      opacity: 0;
+    &:hover {
+      background: #8080801c;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--cmzt-accent);
+      outline-offset: -2px;
     }
   }
-
-  .scrolltop {
-    visibility: hidden;
-    opacity: 0;
-    &.showTop {
-      visibility: visible;
-      animation: fadeIn 0.5s linear forwards;
-    }
-  }
-
-  img {
-    width: 25px;
-    height: 25px;
-  }
-
-  i {
-    transition: 0.1s linear;
-    display: inline-block;
-    font-size: 20px;
-    color: #999;
-  }
-
 }
-
-.fixbar .wrapper { color: #50564f; font-size: 20px; border: 0; padding: 0; }
-.fixbar .wrapper i { color: inherit; line-height: 1; }
-:host-context(.dark-container) .wrapper { color: #d4d7cf; }
+:host-context(.dark-container) .fixbar {
+  background: #202633;
+  .wrapper {
+    color: #edf0fb;
+  }
+}

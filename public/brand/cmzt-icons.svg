@@ -10,6 +10,7 @@
   <symbol id="python" viewBox="0 0 24 24"><path d="M4 9V6l3-3h7v7l-3 3H4M20 15v3l-3 3h-7v-7l3-3h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="bevel"/></symbol>
   <symbol id="security" viewBox="0 0 24 24"><path d="M12 2l8 3v7c0 4-4 7-8 10-4-3-8-6-8-10V5ZM8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="bevel"/></symbol>
   <symbol id="personal" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15l-7-4-7 4Z M9 8h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="bevel"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7.25L21 10M5 9v10a1 1 0 0 0 1 1h4v-5.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V20h4a1 1 0 0 0 1-1V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="folder" viewBox="0 0 24 24"><path d="M3 6h7l3 3h8v11H3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="bevel"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="bevel"/></symbol>
   <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h13M3 19h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="bevel"/></symbol>

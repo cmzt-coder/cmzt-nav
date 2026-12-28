@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common'
 import { Component, computed, inject, OnInit, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormsModule } from '@angular/forms'
@@ -28,6 +29,8 @@ import {
   SHORTCUT_PIN_LIMIT,
   SIDE_PIN_LIMIT,
 } from '@/core/utils/home-pins'
+
+import { CmztIconComponent } from '@/shared/cmzt-icon/index.component'
 
 interface Entry {
   id: number
@@ -117,6 +120,8 @@ async function api<T>(path: string, body?: object): Promise<T> {
 @Component({
   selector: 'cmzt-admin',
   imports: [
+    CmztIconComponent,
+    NgTemplateOutlet,
     FormsModule,
     RouterLink,
     RouterLinkActive,
@@ -250,6 +255,52 @@ export class AdminComponent implements OnInit {
     }
     return options(this.state()?.directory ?? [], [], false)
   })
+  readonly modules = [
+    {
+      path: 'directory',
+      title: '目录管理',
+      icon: 'folder',
+      description: '编辑分类树和网站，管理访客可见范围。',
+    },
+    {
+      path: 'pins',
+      title: '首页置顶',
+      icon: 'top',
+      description: '管理两个主题的置顶网站、展示顺序和 Dock 位置。',
+    },
+    {
+      path: 'settings',
+      title: '站点设置',
+      icon: 'settings',
+      description: '管理站点外观、默认主题和搜索引擎。',
+    },
+    {
+      path: 'ai',
+      title: 'AI 模型',
+      icon: 'neural',
+      description: '管理前台 AI 找站使用的 DeepSeek 配置。',
+    },
+  ] as const
+  readonly shortcutPreview = computed(() => [
+    ...this.pinPositions().shortcut.keys(),
+  ])
+  menuOpen = false
+  categoryOpen = false
+  actionRow: Row | null = null
+  previewDevice: 'desktop' | 'mobile' = 'desktop'
+
+  get currentModule() {
+    return (
+      this.modules.find(({ path }) => path === this.page) ?? this.modules[0]
+    )
+  }
+
+  get previewDockCount() {
+    return this.previewDevice === 'mobile'
+      ? this.mobileDockCount
+      : (this.state()?.settings.shortcutDockCount ?? 0)
+  }
+
   expanded: string[] = []
   tablePage = 1
   pinTablePage = 1
@@ -282,6 +333,9 @@ export class AdminComponent implements OnInit {
         page === 'ai'
           ? page
           : 'directory'
+      this.menuOpen = false
+      this.categoryOpen = false
+      this.actionRow = null
       this.editor = null
       this.pinDraft = null
       this.notice = ''
@@ -367,18 +421,7 @@ export class AdminComponent implements OnInit {
     this.conflict = false
     this.dockCount = state.settings.shortcutDockCount
     this.pinDraft = null
-    const { title, theme, appTheme, openSearch } = state.settings
-    this.settingsForm = {
-      title,
-      theme,
-      appTheme,
-      openSearch,
-      engines: state.search.list.map(({ name, blocked }, index) => ({
-        name,
-        blocked,
-        index,
-      })),
-    }
+    this.resetSettings()
     const categories = this.categories()
     if (categories.some((row) => key(row.path) === key(selected))) {
       this.select(selected, false)
@@ -465,7 +508,12 @@ export class AdminComponent implements OnInit {
     if (resetPage) this.tablePage = 1
   }
 
+  siteInitial(name?: string) {
+    return Array.from(name?.replace(/^[\s\p{Cf}]+/u, '') || '·')[0]
+  }
+
   selectKey(value: string) {
+    this.categoryOpen = false
     this.filter.set('')
     this.select(fromKey(value))
   }
@@ -481,6 +529,7 @@ export class AdminComponent implements OnInit {
     parent: number[],
     row?: Row,
   ) {
+    this.categoryOpen = false
     this.error = ''
     this.notice = ''
     this.newTag = ''
@@ -598,6 +647,26 @@ export class AdminComponent implements OnInit {
     )
   }
 
+  runEntryAction(row: Row, action: 'move' | 'up' | 'down' | 'delete') {
+    this.actionRow = null
+    if (this.pending || this.conflict) return
+    if (action === 'move') {
+      this.start(
+        'move',
+        row.entry.nav ? 'category' : 'website',
+        row.path.slice(0, -1),
+        row,
+      )
+    } else if (action === 'delete') {
+      this.remove(row)
+    } else {
+      const index = row.path.at(-1)
+      if (action === 'up' && index !== 0) void this.reorder(row, -1)
+      if (action === 'down' && index !== row.siblings - 1)
+        void this.reorder(row, 1)
+    }
+  }
+
   reorder(row: Row, delta: number) {
     const parent = row.path.slice(0, -1)
     const position = row.path.at(-1)! + delta
@@ -639,6 +708,34 @@ export class AdminComponent implements OnInit {
     const target = index + delta
     if (!engines || target < 0 || target >= engines.length) return
     ;[engines[index], engines[target]] = [engines[target], engines[index]]
+  }
+
+  private savedSettingsForm() {
+    const state = this.state()
+    if (!state) return undefined
+    const { title, theme, appTheme, openSearch } = state.settings
+    return {
+      title,
+      theme,
+      appTheme,
+      openSearch,
+      engines: state.search.list.map(({ name, blocked }, index) => ({
+        name,
+        blocked,
+        index,
+      })),
+    }
+  }
+
+  resetSettings() {
+    this.settingsForm = this.savedSettingsForm()
+  }
+
+  get settingsDirty() {
+    return (
+      JSON.stringify(this.settingsForm) !==
+      JSON.stringify(this.savedSettingsForm())
+    )
   }
 
   saveSettings() {
